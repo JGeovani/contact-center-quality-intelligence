@@ -1,0 +1,3 @@
+﻿id,criterion,title,hypothesis,measure,owner,due_date,status,created_at
+1,documentation,Padronizar registro de encaminhamentos,Hipótese: campos essenciais pouco visíveis no checklist.,Revisar 20 registros após treinamento e comparar taxa de não conformidade.,Liderança simulada,2026-12-15,Em andamento,2026-12-29T14:59:05+00:00
+2,closure,Reforçar confirmação dos próximos passos,Hipótese: encerramento apressado em picos de demanda.,Monitorar aderência ao encerramento em nova amostra de 20 contatos.,QA simulada,2026-12-20,Aberta,2026-12-29T14:59:05+00:00

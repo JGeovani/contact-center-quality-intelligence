@@ -1,0 +1,314 @@
+﻿id,interaction_id,kind,evaluator,reviewed_at,rubric_version,raw_score,final_score,critical_failure,applicable_weight,feedback
+1,CC-0001,primary,QA 03,2026-11-02T08:32,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+2,CC-0002,primary,QA 01,2026-11-02T09:34,1.0-simulado,73.68,0.0,1,95,Avaliação simulada de referência.
+3,CC-0002,calibration,QA Calibração,2026-11-03T09:34,1.0-simulado,57.89,0.0,1,95,Segunda leitura simulada.
+4,CC-0003,primary,QA 02,2026-11-02T11:58,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+5,CC-0003,calibration,QA Calibração,2026-11-03T11:58,1.0-simulado,95.0,95.0,0,100,Segunda leitura simulada.
+6,CC-0004,primary,QA 02,2026-11-02T11:44,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+7,CC-0005,primary,QA 01,2026-11-02T12:12,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+8,CC-0006,primary,QA 03,2026-11-02T15:59,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+9,CC-0007,primary,QA 01,2026-11-02T16:39,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+10,CC-0008,primary,QA 03,2026-11-02T12:05,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+11,CC-0009,primary,QA 01,2026-11-02T11:25,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+12,CC-0010,primary,QA 02,2026-11-02T10:15,1.0-simulado,72.5,72.5,0,100,Avaliação simulada de referência.
+13,CC-0011,primary,QA 01,2026-11-02T09:51,1.0-simulado,86.84,86.84,0,95,Avaliação simulada de referência.
+14,CC-0013,primary,QA 03,2026-11-02T09:02,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+15,CC-0013,calibration,QA Calibração,2026-11-03T09:02,1.0-simulado,100.0,100.0,0,95,Segunda leitura simulada.
+16,CC-0014,primary,QA 01,2026-11-03T16:55,1.0-simulado,90.0,90.0,0,100,Avaliação simulada de referência.
+17,CC-0014,calibration,QA Calibração,2026-11-04T16:55,1.0-simulado,90.0,90.0,0,100,Segunda leitura simulada.
+18,CC-0015,primary,QA 03,2026-11-03T12:51,1.0-simulado,77.5,77.5,0,100,Avaliação simulada de referência.
+19,CC-0016,primary,QA 02,2026-11-03T10:39,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+20,CC-0017,primary,QA 02,2026-11-03T15:17,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+21,CC-0018,primary,QA 01,2026-11-03T14:56,1.0-simulado,92.5,92.5,0,100,Avaliação simulada de referência.
+22,CC-0021,primary,QA 02,2026-11-03T16:52,1.0-simulado,92.5,92.5,0,100,Avaliação simulada de referência.
+23,CC-0022,primary,QA 03,2026-11-03T13:02,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+24,CC-0023,primary,QA 03,2026-11-03T11:38,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+25,CC-0024,primary,QA 01,2026-11-03T15:46,1.0-simulado,85.0,85.0,0,100,Avaliação simulada de referência.
+26,CC-0024,calibration,QA Calibração,2026-11-04T15:46,1.0-simulado,65.0,0.0,1,100,Segunda leitura simulada.
+27,CC-0025,primary,QA 03,2026-11-03T16:50,1.0-simulado,84.21,0.0,1,95,Avaliação simulada de referência.
+28,CC-0025,calibration,QA Calibração,2026-11-04T16:50,1.0-simulado,84.21,0.0,1,95,Segunda leitura simulada.
+29,CC-0026,primary,QA 03,2026-11-04T15:36,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+30,CC-0028,primary,QA 01,2026-11-04T14:39,1.0-simulado,78.95,0.0,1,95,Avaliação simulada de referência.
+31,CC-0030,primary,QA 01,2026-11-04T08:53,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+32,CC-0030,calibration,QA Calibração,2026-11-05T08:53,1.0-simulado,80.0,80.0,0,100,Segunda leitura simulada.
+33,CC-0034,primary,QA 02,2026-11-04T14:28,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+34,CC-0034,calibration,QA Calibração,2026-11-05T14:28,1.0-simulado,92.5,92.5,0,100,Segunda leitura simulada.
+35,CC-0035,primary,QA 02,2026-11-04T16:22,1.0-simulado,86.84,86.84,0,95,Avaliação simulada de referência.
+36,CC-0036,primary,QA 03,2026-11-04T13:23,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+37,CC-0041,primary,QA 02,2026-11-05T12:55,1.0-simulado,78.95,78.95,0,95,Avaliação simulada de referência.
+38,CC-0042,primary,QA 03,2026-11-05T08:21,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+39,CC-0042,calibration,QA Calibração,2026-11-06T08:21,1.0-simulado,84.21,84.21,0,95,Segunda leitura simulada.
+40,CC-0045,primary,QA 01,2026-11-05T13:18,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+41,CC-0046,primary,QA 01,2026-11-05T14:32,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+42,CC-0047,primary,QA 01,2026-11-05T16:15,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+43,CC-0049,primary,QA 03,2026-11-05T14:47,1.0-simulado,73.68,0.0,1,95,Avaliação simulada de referência.
+44,CC-0050,primary,QA 02,2026-11-05T09:40,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+45,CC-0051,primary,QA 01,2026-11-06T16:29,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+46,CC-0052,primary,QA 02,2026-11-06T12:16,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+47,CC-0053,primary,QA 02,2026-11-06T08:50,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+48,CC-0053,calibration,QA Calibração,2026-11-07T08:50,1.0-simulado,84.21,84.21,0,95,Segunda leitura simulada.
+49,CC-0054,primary,QA 02,2026-11-06T13:16,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+50,CC-0056,primary,QA 03,2026-11-06T12:28,1.0-simulado,86.84,86.84,0,95,Avaliação simulada de referência.
+51,CC-0057,primary,QA 03,2026-11-06T13:11,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+52,CC-0062,primary,QA 03,2026-11-06T10:31,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+53,CC-0064,primary,QA 02,2026-11-07T09:01,1.0-simulado,76.32,76.32,0,95,Avaliação simulada de referência.
+54,CC-0064,calibration,QA Calibração,2026-11-08T09:01,1.0-simulado,76.32,76.32,0,95,Segunda leitura simulada.
+55,CC-0067,primary,QA 02,2026-11-07T09:26,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+56,CC-0068,primary,QA 01,2026-11-07T11:45,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+57,CC-0069,primary,QA 02,2026-11-07T09:13,1.0-simulado,85.0,0.0,1,100,Avaliação simulada de referência.
+58,CC-0070,primary,QA 03,2026-11-07T14:10,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+59,CC-0071,primary,QA 01,2026-11-07T10:31,1.0-simulado,86.84,86.84,0,95,Avaliação simulada de referência.
+60,CC-0072,primary,QA 02,2026-11-07T13:30,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+61,CC-0073,primary,QA 01,2026-11-07T15:53,1.0-simulado,86.84,86.84,0,95,Avaliação simulada de referência.
+62,CC-0073,calibration,QA Calibração,2026-11-08T15:53,1.0-simulado,86.84,86.84,0,95,Segunda leitura simulada.
+63,CC-0075,primary,QA 02,2026-11-07T10:33,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+64,CC-0076,primary,QA 02,2026-11-08T16:59,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+65,CC-0077,primary,QA 01,2026-11-08T16:59,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+66,CC-0080,primary,QA 02,2026-11-08T11:47,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+67,CC-0082,primary,QA 03,2026-11-08T09:04,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+68,CC-0082,calibration,QA Calibração,2026-11-09T09:04,1.0-simulado,84.21,84.21,0,95,Segunda leitura simulada.
+69,CC-0084,primary,QA 03,2026-11-08T13:40,1.0-simulado,78.95,0.0,1,95,Avaliação simulada de referência.
+70,CC-0086,primary,QA 01,2026-11-08T16:29,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+71,CC-0087,primary,QA 03,2026-11-08T14:01,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+72,CC-0088,primary,QA 01,2026-11-09T14:10,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+73,CC-0090,primary,QA 03,2026-11-09T13:27,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+74,CC-0091,primary,QA 02,2026-11-09T14:09,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+75,CC-0093,primary,QA 02,2026-11-09T16:51,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+76,CC-0093,calibration,QA Calibração,2026-11-10T16:51,1.0-simulado,92.11,92.11,0,95,Segunda leitura simulada.
+77,CC-0094,primary,QA 03,2026-11-09T08:42,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+78,CC-0095,primary,QA 01,2026-11-09T15:44,1.0-simulado,78.95,0.0,1,95,Avaliação simulada de referência.
+79,CC-0098,primary,QA 01,2026-11-09T14:52,1.0-simulado,80.0,80.0,0,100,Avaliação simulada de referência.
+80,CC-0098,calibration,QA Calibração,2026-11-10T14:52,1.0-simulado,80.0,80.0,0,100,Segunda leitura simulada.
+81,CC-0099,primary,QA 01,2026-11-09T13:47,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+82,CC-0100,primary,QA 01,2026-11-09T13:06,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+83,CC-0100,calibration,QA Calibração,2026-11-10T13:06,1.0-simulado,78.95,0.0,1,95,Segunda leitura simulada.
+84,CC-0101,primary,QA 01,2026-11-10T12:31,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+85,CC-0101,calibration,QA Calibração,2026-11-11T12:31,1.0-simulado,100.0,100.0,0,95,Segunda leitura simulada.
+86,CC-0102,primary,QA 03,2026-11-10T15:00,1.0-simulado,65.79,65.79,0,95,Avaliação simulada de referência.
+87,CC-0104,primary,QA 03,2026-11-10T14:28,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+88,CC-0105,primary,QA 03,2026-11-10T12:05,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+89,CC-0107,primary,QA 02,2026-11-10T14:46,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+90,CC-0108,primary,QA 02,2026-11-10T12:39,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+91,CC-0109,primary,QA 01,2026-11-10T15:17,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+92,CC-0110,primary,QA 03,2026-11-10T14:55,1.0-simulado,82.5,82.5,0,100,Avaliação simulada de referência.
+93,CC-0110,calibration,QA Calibração,2026-11-11T14:55,1.0-simulado,82.5,82.5,0,100,Segunda leitura simulada.
+94,CC-0111,primary,QA 03,2026-11-10T11:43,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+95,CC-0111,calibration,QA Calibração,2026-11-11T11:43,1.0-simulado,100.0,100.0,0,100,Segunda leitura simulada.
+96,CC-0113,primary,QA 02,2026-11-11T09:14,1.0-simulado,78.95,78.95,0,95,Avaliação simulada de referência.
+97,CC-0114,primary,QA 02,2026-11-11T14:26,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+98,CC-0116,primary,QA 01,2026-11-11T15:37,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+99,CC-0117,primary,QA 02,2026-11-11T13:28,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+100,CC-0119,primary,QA 02,2026-11-11T09:20,1.0-simulado,90.0,90.0,0,100,Avaliação simulada de referência.
+101,CC-0121,primary,QA 02,2026-11-11T13:15,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+102,CC-0122,primary,QA 02,2026-11-11T11:55,1.0-simulado,92.5,92.5,0,100,Avaliação simulada de referência.
+103,CC-0123,primary,QA 01,2026-11-11T09:00,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+104,CC-0124,primary,QA 02,2026-11-11T15:01,1.0-simulado,90.0,90.0,0,100,Avaliação simulada de referência.
+105,CC-0124,calibration,QA Calibração,2026-11-12T15:01,1.0-simulado,90.0,90.0,0,100,Segunda leitura simulada.
+106,CC-0125,primary,QA 02,2026-11-12T12:33,1.0-simulado,68.42,68.42,0,95,Avaliação simulada de referência.
+107,CC-0128,primary,QA 03,2026-11-12T09:20,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+108,CC-0129,primary,QA 01,2026-11-12T11:10,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+109,CC-0130,primary,QA 01,2026-11-12T10:15,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+110,CC-0131,primary,QA 01,2026-11-12T12:08,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+111,CC-0132,primary,QA 03,2026-11-12T14:45,1.0-simulado,90.0,90.0,0,100,Avaliação simulada de referência.
+112,CC-0132,calibration,QA Calibração,2026-11-13T14:45,1.0-simulado,85.0,85.0,0,100,Segunda leitura simulada.
+113,CC-0134,primary,QA 03,2026-11-12T09:10,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+114,CC-0135,primary,QA 01,2026-11-12T08:37,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+115,CC-0136,primary,QA 02,2026-11-12T11:47,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+116,CC-0136,calibration,QA Calibração,2026-11-13T11:47,1.0-simulado,90.0,90.0,0,100,Segunda leitura simulada.
+117,CC-0137,primary,QA 03,2026-11-12T10:25,1.0-simulado,78.95,78.95,0,95,Avaliação simulada de referência.
+118,CC-0138,primary,QA 03,2026-11-13T13:38,1.0-simulado,87.5,87.5,0,100,Avaliação simulada de referência.
+119,CC-0139,primary,QA 01,2026-11-13T09:04,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+120,CC-0140,primary,QA 02,2026-11-13T13:04,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+121,CC-0141,primary,QA 02,2026-11-13T10:57,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+122,CC-0142,primary,QA 02,2026-11-13T09:24,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+123,CC-0143,primary,QA 01,2026-11-13T08:42,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+124,CC-0146,primary,QA 01,2026-11-13T16:21,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+125,CC-0147,primary,QA 01,2026-11-13T09:35,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+126,CC-0148,primary,QA 02,2026-11-13T08:49,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+127,CC-0150,primary,QA 02,2026-11-14T15:12,1.0-simulado,57.89,0.0,1,95,Avaliação simulada de referência.
+128,CC-0152,primary,QA 03,2026-11-14T09:26,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+129,CC-0154,primary,QA 03,2026-11-14T14:47,1.0-simulado,76.32,76.32,0,95,Avaliação simulada de referência.
+130,CC-0155,primary,QA 02,2026-11-14T09:07,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+131,CC-0155,calibration,QA Calibração,2026-11-15T09:07,1.0-simulado,80.0,0.0,1,100,Segunda leitura simulada.
+132,CC-0157,primary,QA 01,2026-11-14T14:08,1.0-simulado,86.84,86.84,0,95,Avaliação simulada de referência.
+133,CC-0158,primary,QA 01,2026-11-14T10:33,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+134,CC-0159,primary,QA 03,2026-11-14T08:47,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+135,CC-0160,primary,QA 03,2026-11-14T12:11,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+136,CC-0161,primary,QA 03,2026-11-14T16:23,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+137,CC-0161,calibration,QA Calibração,2026-11-15T16:23,1.0-simulado,89.47,89.47,0,95,Segunda leitura simulada.
+138,CC-0162,primary,QA 01,2026-11-15T13:22,1.0-simulado,90.0,90.0,0,100,Avaliação simulada de referência.
+139,CC-0165,primary,QA 03,2026-11-15T09:26,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+140,CC-0166,primary,QA 01,2026-11-15T14:31,1.0-simulado,92.5,92.5,0,100,Avaliação simulada de referência.
+141,CC-0167,primary,QA 02,2026-11-15T16:58,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+142,CC-0167,calibration,QA Calibração,2026-11-16T16:58,1.0-simulado,89.47,89.47,0,95,Segunda leitura simulada.
+143,CC-0168,primary,QA 02,2026-11-15T14:06,1.0-simulado,85.0,85.0,0,100,Avaliação simulada de referência.
+144,CC-0169,primary,QA 03,2026-11-15T10:57,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+145,CC-0170,primary,QA 02,2026-11-15T13:16,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+146,CC-0171,primary,QA 02,2026-11-15T16:58,1.0-simulado,73.68,73.68,0,95,Avaliação simulada de referência.
+147,CC-0172,primary,QA 03,2026-11-15T14:05,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+148,CC-0172,calibration,QA Calibração,2026-11-16T14:05,1.0-simulado,94.74,94.74,0,95,Segunda leitura simulada.
+149,CC-0173,primary,QA 02,2026-11-15T11:46,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+150,CC-0174,primary,QA 02,2026-11-15T09:50,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+151,CC-0174,calibration,QA Calibração,2026-11-16T09:50,1.0-simulado,84.21,84.21,0,95,Segunda leitura simulada.
+152,CC-0175,primary,QA 01,2026-11-16T09:47,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+153,CC-0176,primary,QA 01,2026-11-16T11:14,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+154,CC-0178,primary,QA 03,2026-11-16T11:51,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+155,CC-0180,primary,QA 03,2026-11-16T09:20,1.0-simulado,78.95,78.95,0,95,Avaliação simulada de referência.
+156,CC-0182,primary,QA 02,2026-11-16T16:17,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+157,CC-0184,primary,QA 03,2026-11-16T08:57,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+158,CC-0185,primary,QA 02,2026-11-16T14:46,1.0-simulado,71.05,71.05,0,95,Avaliação simulada de referência.
+159,CC-0185,calibration,QA Calibração,2026-11-17T14:46,1.0-simulado,65.79,65.79,0,95,Segunda leitura simulada.
+160,CC-0187,primary,QA 03,2026-11-17T15:13,1.0-simulado,78.95,0.0,1,95,Avaliação simulada de referência.
+161,CC-0188,primary,QA 03,2026-11-17T09:50,1.0-simulado,84.21,0.0,1,95,Avaliação simulada de referência.
+162,CC-0189,primary,QA 03,2026-11-17T16:29,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+163,CC-0191,primary,QA 01,2026-11-17T15:54,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+164,CC-0192,primary,QA 02,2026-11-17T15:48,1.0-simulado,78.95,78.95,0,95,Avaliação simulada de referência.
+165,CC-0193,primary,QA 01,2026-11-17T10:12,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+166,CC-0193,calibration,QA Calibração,2026-11-18T10:12,1.0-simulado,100.0,100.0,0,100,Segunda leitura simulada.
+167,CC-0194,primary,QA 01,2026-11-17T12:14,1.0-simulado,78.95,0.0,1,95,Avaliação simulada de referência.
+168,CC-0194,calibration,QA Calibração,2026-11-18T12:14,1.0-simulado,100.0,100.0,0,95,Segunda leitura simulada.
+169,CC-0196,primary,QA 02,2026-11-17T08:49,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+170,CC-0198,primary,QA 03,2026-11-17T11:32,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+171,CC-0201,primary,QA 02,2026-11-18T09:46,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+172,CC-0201,calibration,QA Calibração,2026-11-19T09:46,1.0-simulado,81.58,81.58,0,95,Segunda leitura simulada.
+173,CC-0202,primary,QA 03,2026-11-18T09:04,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+174,CC-0203,primary,QA 01,2026-11-18T14:34,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+175,CC-0205,primary,QA 01,2026-11-18T13:11,1.0-simulado,90.0,90.0,0,100,Avaliação simulada de referência.
+176,CC-0206,primary,QA 03,2026-11-18T12:58,1.0-simulado,90.0,90.0,0,100,Avaliação simulada de referência.
+177,CC-0207,primary,QA 02,2026-11-18T10:06,1.0-simulado,97.5,97.5,0,100,Avaliação simulada de referência.
+178,CC-0207,calibration,QA Calibração,2026-11-19T10:06,1.0-simulado,82.5,82.5,0,100,Segunda leitura simulada.
+179,CC-0208,primary,QA 02,2026-11-18T10:11,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+180,CC-0209,primary,QA 01,2026-11-18T16:44,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+181,CC-0210,primary,QA 03,2026-11-18T13:30,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+182,CC-0211,primary,QA 03,2026-11-18T10:44,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+183,CC-0213,primary,QA 01,2026-11-19T14:16,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+184,CC-0214,primary,QA 02,2026-11-19T12:21,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+185,CC-0215,primary,QA 02,2026-11-19T11:45,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+186,CC-0216,primary,QA 01,2026-11-19T08:09,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+187,CC-0219,primary,QA 03,2026-11-19T14:54,1.0-simulado,82.5,82.5,0,100,Avaliação simulada de referência.
+188,CC-0219,calibration,QA Calibração,2026-11-20T14:54,1.0-simulado,82.5,82.5,0,100,Segunda leitura simulada.
+189,CC-0221,primary,QA 01,2026-11-19T10:24,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+190,CC-0221,calibration,QA Calibração,2026-11-20T10:24,1.0-simulado,100.0,100.0,0,95,Segunda leitura simulada.
+191,CC-0223,primary,QA 02,2026-11-19T12:00,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+192,CC-0224,primary,QA 03,2026-11-20T14:08,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+193,CC-0225,primary,QA 03,2026-11-20T09:18,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+194,CC-0226,primary,QA 03,2026-11-20T12:57,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+195,CC-0227,primary,QA 01,2026-11-20T08:41,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+196,CC-0227,calibration,QA Calibração,2026-11-21T08:41,1.0-simulado,94.74,94.74,0,95,Segunda leitura simulada.
+197,CC-0228,primary,QA 02,2026-11-20T16:53,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+198,CC-0229,primary,QA 01,2026-11-20T13:53,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+199,CC-0230,primary,QA 01,2026-11-20T16:10,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+200,CC-0231,primary,QA 03,2026-11-20T08:19,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+201,CC-0231,calibration,QA Calibração,2026-11-21T08:19,1.0-simulado,62.5,0.0,1,100,Segunda leitura simulada.
+202,CC-0232,primary,QA 01,2026-11-20T13:50,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+203,CC-0233,primary,QA 03,2026-11-20T16:35,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+204,CC-0234,primary,QA 02,2026-11-20T13:58,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+205,CC-0235,primary,QA 02,2026-11-20T10:00,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+206,CC-0235,calibration,QA Calibração,2026-11-21T10:00,1.0-simulado,68.42,0.0,1,95,Segunda leitura simulada.
+207,CC-0236,primary,QA 03,2026-11-20T11:03,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+208,CC-0237,primary,QA 01,2026-11-21T13:46,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+209,CC-0238,primary,QA 01,2026-11-21T16:53,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+210,CC-0239,primary,QA 03,2026-11-21T08:36,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+211,CC-0240,primary,QA 01,2026-11-21T13:56,1.0-simulado,78.95,0.0,1,95,Avaliação simulada de referência.
+212,CC-0242,primary,QA 02,2026-11-21T13:23,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+213,CC-0242,calibration,QA Calibração,2026-11-22T13:23,1.0-simulado,68.42,0.0,1,95,Segunda leitura simulada.
+214,CC-0243,primary,QA 01,2026-11-21T16:30,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+215,CC-0244,primary,QA 03,2026-11-21T13:22,1.0-simulado,97.5,97.5,0,100,Avaliação simulada de referência.
+216,CC-0245,primary,QA 03,2026-11-21T15:48,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+217,CC-0245,calibration,QA Calibração,2026-11-22T15:48,1.0-simulado,92.11,92.11,0,95,Segunda leitura simulada.
+218,CC-0246,primary,QA 03,2026-11-21T11:35,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+219,CC-0247,primary,QA 03,2026-11-21T16:04,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+220,CC-0248,primary,QA 02,2026-11-21T13:42,1.0-simulado,92.5,92.5,0,100,Avaliação simulada de referência.
+221,CC-0249,primary,QA 01,2026-11-22T16:42,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+222,CC-0252,primary,QA 02,2026-11-22T12:13,1.0-simulado,60.53,0.0,1,95,Avaliação simulada de referência.
+223,CC-0253,primary,QA 02,2026-11-22T15:47,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+224,CC-0253,calibration,QA Calibração,2026-11-23T15:47,1.0-simulado,100.0,100.0,0,95,Segunda leitura simulada.
+225,CC-0256,primary,QA 03,2026-11-22T15:46,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+226,CC-0258,primary,QA 03,2026-11-22T15:33,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+227,CC-0259,primary,QA 02,2026-11-22T14:09,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+228,CC-0261,primary,QA 03,2026-11-23T15:29,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+229,CC-0262,primary,QA 02,2026-11-23T10:44,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+230,CC-0263,primary,QA 03,2026-11-23T09:04,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+231,CC-0264,primary,QA 01,2026-11-23T16:21,1.0-simulado,73.68,73.68,0,95,Avaliação simulada de referência.
+232,CC-0264,calibration,QA Calibração,2026-11-24T16:21,1.0-simulado,73.68,73.68,0,95,Segunda leitura simulada.
+233,CC-0266,primary,QA 01,2026-11-23T15:05,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+234,CC-0267,primary,QA 03,2026-11-23T13:32,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+235,CC-0269,primary,QA 01,2026-11-23T12:15,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+236,CC-0270,primary,QA 02,2026-11-23T08:38,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+237,CC-0271,primary,QA 02,2026-11-23T08:42,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+238,CC-0273,primary,QA 02,2026-11-23T09:31,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+239,CC-0273,calibration,QA Calibração,2026-11-24T09:31,1.0-simulado,89.47,89.47,0,95,Segunda leitura simulada.
+240,CC-0274,primary,QA 03,2026-11-24T11:59,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+241,CC-0275,primary,QA 02,2026-11-24T10:24,1.0-simulado,75.0,75.0,0,100,Avaliação simulada de referência.
+242,CC-0276,primary,QA 03,2026-11-24T09:50,1.0-simulado,92.5,92.5,0,100,Avaliação simulada de referência.
+243,CC-0277,primary,QA 01,2026-11-24T13:12,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+244,CC-0278,primary,QA 03,2026-11-24T12:46,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+245,CC-0279,primary,QA 01,2026-11-24T13:37,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+246,CC-0281,primary,QA 01,2026-11-24T11:12,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+247,CC-0282,primary,QA 02,2026-11-24T14:36,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+248,CC-0284,primary,QA 01,2026-11-24T12:11,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+249,CC-0286,primary,QA 03,2026-11-25T10:47,1.0-simulado,70.0,0.0,1,100,Avaliação simulada de referência.
+250,CC-0286,calibration,QA Calibração,2026-11-26T10:47,1.0-simulado,62.5,0.0,1,100,Segunda leitura simulada.
+251,CC-0287,primary,QA 02,2026-11-25T10:33,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+252,CC-0288,primary,QA 03,2026-11-25T16:25,1.0-simulado,85.0,85.0,0,100,Avaliação simulada de referência.
+253,CC-0289,primary,QA 01,2026-11-25T08:33,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+254,CC-0291,primary,QA 03,2026-11-25T09:29,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+255,CC-0292,primary,QA 01,2026-11-25T11:04,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+256,CC-0293,primary,QA 03,2026-11-25T09:09,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+257,CC-0294,primary,QA 03,2026-11-25T10:39,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+258,CC-0294,calibration,QA Calibração,2026-11-26T10:39,1.0-simulado,94.74,94.74,0,95,Segunda leitura simulada.
+259,CC-0295,primary,QA 01,2026-11-25T14:02,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+260,CC-0295,calibration,QA Calibração,2026-11-26T14:02,1.0-simulado,100.0,100.0,0,95,Segunda leitura simulada.
+261,CC-0298,primary,QA 01,2026-11-25T09:45,1.0-simulado,77.5,77.5,0,100,Avaliação simulada de referência.
+262,CC-0299,primary,QA 02,2026-11-26T13:26,1.0-simulado,82.5,82.5,0,100,Avaliação simulada de referência.
+263,CC-0300,primary,QA 02,2026-11-26T15:36,1.0-simulado,63.16,0.0,1,95,Avaliação simulada de referência.
+264,CC-0301,primary,QA 03,2026-11-26T11:57,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+265,CC-0302,primary,QA 02,2026-11-26T09:45,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+266,CC-0304,primary,QA 03,2026-11-26T14:28,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+267,CC-0306,primary,QA 03,2026-11-26T08:00,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+268,CC-0306,calibration,QA Calibração,2026-11-27T08:00,1.0-simulado,100.0,100.0,0,95,Segunda leitura simulada.
+269,CC-0307,primary,QA 01,2026-11-26T14:33,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+270,CC-0308,primary,QA 02,2026-11-26T15:15,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+271,CC-0311,primary,QA 02,2026-11-27T10:53,1.0-simulado,90.0,90.0,0,100,Avaliação simulada de referência.
+272,CC-0312,primary,QA 03,2026-11-27T10:34,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+273,CC-0313,primary,QA 01,2026-11-27T15:30,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+274,CC-0313,calibration,QA Calibração,2026-11-28T15:30,1.0-simulado,84.21,84.21,0,95,Segunda leitura simulada.
+275,CC-0314,primary,QA 03,2026-11-27T15:25,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+276,CC-0316,primary,QA 01,2026-11-27T09:09,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+277,CC-0316,calibration,QA Calibração,2026-11-28T09:09,1.0-simulado,89.47,89.47,0,95,Segunda leitura simulada.
+278,CC-0317,primary,QA 01,2026-11-27T10:02,1.0-simulado,85.0,0.0,1,100,Avaliação simulada de referência.
+279,CC-0319,primary,QA 02,2026-11-27T09:48,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.
+280,CC-0321,primary,QA 02,2026-11-27T14:07,1.0-simulado,78.95,0.0,1,95,Avaliação simulada de referência.
+281,CC-0322,primary,QA 01,2026-11-27T09:49,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+282,CC-0323,primary,QA 01,2026-11-28T08:16,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+283,CC-0324,primary,QA 01,2026-11-28T08:19,1.0-simulado,81.58,81.58,0,95,Avaliação simulada de referência.
+284,CC-0326,primary,QA 01,2026-11-28T10:03,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+285,CC-0327,primary,QA 01,2026-11-28T09:31,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+286,CC-0327,calibration,QA Calibração,2026-11-29T09:31,1.0-simulado,89.47,89.47,0,95,Segunda leitura simulada.
+287,CC-0328,primary,QA 03,2026-11-28T09:30,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+288,CC-0328,calibration,QA Calibração,2026-11-29T09:30,1.0-simulado,84.21,0.0,1,95,Segunda leitura simulada.
+289,CC-0330,primary,QA 01,2026-11-28T08:44,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+290,CC-0331,primary,QA 02,2026-11-28T12:02,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+291,CC-0332,primary,QA 02,2026-11-28T10:10,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+292,CC-0333,primary,QA 01,2026-11-28T16:20,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+293,CC-0333,calibration,QA Calibração,2026-11-29T16:20,1.0-simulado,94.74,94.74,0,95,Segunda leitura simulada.
+294,CC-0334,primary,QA 01,2026-11-28T08:34,1.0-simulado,86.84,86.84,0,95,Avaliação simulada de referência.
+295,CC-0336,primary,QA 03,2026-11-29T12:36,1.0-simulado,92.5,92.5,0,100,Avaliação simulada de referência.
+296,CC-0337,primary,QA 03,2026-11-29T09:08,1.0-simulado,86.84,86.84,0,95,Avaliação simulada de referência.
+297,CC-0338,primary,QA 03,2026-11-29T15:13,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+298,CC-0341,primary,QA 02,2026-11-29T15:35,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+299,CC-0342,primary,QA 02,2026-11-29T10:37,1.0-simulado,81.58,81.58,0,95,Avaliação simulada de referência.
+300,CC-0343,primary,QA 01,2026-11-29T08:25,1.0-simulado,100.0,100.0,0,100,Avaliação simulada de referência.
+301,CC-0344,primary,QA 01,2026-11-29T10:30,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+302,CC-0345,primary,QA 02,2026-11-29T11:19,1.0-simulado,100.0,100.0,0,95,Avaliação simulada de referência.
+303,CC-0347,primary,QA 02,2026-11-29T15:04,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+304,CC-0348,primary,QA 01,2026-11-30T15:53,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+305,CC-0349,primary,QA 03,2026-11-30T16:03,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+306,CC-0350,primary,QA 03,2026-11-30T16:07,1.0-simulado,92.11,92.11,0,95,Avaliação simulada de referência.
+307,CC-0350,calibration,QA Calibração,2026-12-01T16:07,1.0-simulado,86.84,86.84,0,95,Segunda leitura simulada.
+308,CC-0351,primary,QA 03,2026-11-30T11:07,1.0-simulado,80.0,80.0,0,100,Avaliação simulada de referência.
+309,CC-0353,primary,QA 02,2026-11-30T08:17,1.0-simulado,89.47,89.47,0,95,Avaliação simulada de referência.
+310,CC-0357,primary,QA 01,2026-11-30T15:14,1.0-simulado,94.74,94.74,0,95,Avaliação simulada de referência.
+311,CC-0358,primary,QA 01,2026-11-30T15:34,1.0-simulado,84.21,84.21,0,95,Avaliação simulada de referência.
+312,CC-0358,calibration,QA Calibração,2026-12-01T15:34,1.0-simulado,68.42,0.0,1,95,Segunda leitura simulada.
+313,CC-0360,primary,QA 01,2026-12-01T14:49,1.0-simulado,95.0,95.0,0,100,Avaliação simulada de referência.

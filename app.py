@@ -1,0 +1,375 @@
+"""Contact Center Quality Intelligence — demonstração original de portfólio."""
+import os
+from pathlib import Path
+from datetime import date, timedelta
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+from ccqi.db import Database
+from ccqi.seed import seed, CASES
+from ccqi.scenarios import policy
+from ccqi.scoring import RUBRIC, RUBRIC_VERSION, TARGET_QA, LEVELS, score, agreement, feedback_suggestion
+from ccqi.analytics import kpis, pareto, sample_interactions, calibration_summary
+
+st.set_page_config(page_title="Contact Center Quality Intelligence",page_icon="📊",layout="wide")
+st.markdown("""
+<style>
+[data-testid="stAppViewContainer"]{background:#f7f9fc;}
+[data-testid="stSidebar"]{background:#fff;border-right:1px solid #e3e8ef;}
+[data-testid="stMetric"]{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:15px 18px;box-shadow:0 2px 6px #172b4d07;}
+[data-testid="stMetricLabel"]{font-weight:600;color:#52657a;}
+[data-testid="stMetricValue"]{font-weight:750;color:#172b4d;}
+[data-testid="stDataFrame"]{border:1px solid #e2e8f0;border-radius:10px;}
+[data-testid="stMain"] [data-testid="stMainBlockContainer"] {
+    width:100%; max-width:1440px; box-sizing:border-box; margin-inline:auto;
+    padding:4rem clamp(1rem,2.4vw,3.5rem) 2rem;
+}
+@media(max-width: 640px) {
+    .cc-banner {padding:16px !important;}
+    .cc-banner h1 {font-size:1.55rem !important;}
+}
+h1,h2,h3{letter-spacing:-.025em;color:#192e45;}
+[data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2{color:#192e45;}
+.cc-banner{background:#102b40;color:#fff;padding:23px 28px;border-radius:16px;margin-bottom:20px;box-shadow:0 5px 16px #122b4015;}
+.cc-banner small{color:#bee8e4;font-weight:600;letter-spacing:.07em;}
+.cc-banner h1{color:#fff;margin:4px 0 6px;font-size:2rem;line-height:1.15;}
+.cc-banner p{color:#dbe9ef;margin:0;font-size:.96rem;}
+.cc-section{margin-top:8px;font-weight:650;color:#3c536a;}
+</style>
+""",unsafe_allow_html=True)
+ROOT=Path(__file__).resolve().parent
+db=Database(os.getenv("CCQI_DB_PATH",str(ROOT/"data"/"ccqi_v02.sqlite")))
+db.initialize()
+if not db.has_data():
+    with st.spinner("Preparando a operação simulada..."):
+        seed(db)
+all_data=db.interactions()
+all_data["date"]=pd.to_datetime(all_data.occurred_at).dt.date
+ratings=db.all_ratings()
+RUBRIC_MAP={c.key:c for c in RUBRIC}
+CHANNELS=["Telefone","Chat","E-mail"]
+PALETTE=["#087D82","#3D6C9C","#DC9755","#9DB5C7"]
+NAV=["Visão geral","Monitoria","Calibração","Melhoria contínua","Relatórios"]
+
+with st.sidebar:
+    st.markdown("### CCQI")
+    st.caption("Contact Center Quality Intelligence")
+    page=st.radio("Navegação",NAV,label_visibility="collapsed",key="navigation")
+    st.divider()
+    st.markdown("**Filtros da operação**")
+    min_date,max_date=min(all_data["date"]),max(all_data["date"])
+    period=st.date_input("Período",value=(min_date,max_date),min_value=min_date,max_value=max_date)
+    if isinstance(period,(tuple,list)) and len(period)==2:
+        start,end=period
+    else:
+        start=end=period[0] if isinstance(period,(tuple,list)) and period else min_date
+    channels=st.multiselect("Canal",CHANNELS,default=CHANNELS)
+    teams=st.multiselect("Equipes",sorted(all_data.team.unique()),default=sorted(all_data.team.unique()))
+    st.divider()
+    st.markdown("**Ambiente de demonstração**")
+    st.caption("Operação fictícia · dados sintéticos · rubrica 1.0")
+    st.caption("Não afiliado à Concentrix. Não utilizar dados reais de clientes.")
+
+filtered=all_data[(all_data.date>=start)&(all_data.date<=end)&all_data.channel.isin(channels)&all_data.team.isin(teams)].copy()
+ids=filtered.id.tolist()
+filtered_audits=filtered[filtered.audit_id.notna()].copy()
+if page!="Melhoria contínua" and filtered.empty:
+    st.warning("Nenhuma interação corresponde aos filtros. Ajuste o período, canais ou equipes.")
+def pct(v): return "—" if v is None or pd.isna(v) else f"{v:.1f}%".replace(".",",")
+def num(v): return "—" if v is None or pd.isna(v) else f"{v:.1f}".replace(".",",")
+def heading(title,sub):
+    st.markdown(f'<div class="cc-banner"><small>QUALIDADE OPERACIONAL • DADOS SINTÉTICOS</small><h1>{title}</h1><p>{sub}</p></div>',unsafe_allow_html=True)
+def chart(fig,height=320):
+    fig.update_layout(height=height,margin=dict(l=10,r=12,t=15,b=10),paper_bgcolor="white",
+      plot_bgcolor="white",font=dict(family="Arial",color="#263b50",size=12),
+      hoverlabel=dict(bgcolor="white"),legend=dict(orientation="h",y=-.18,x=0),colorway=PALETTE)
+    fig.update_xaxes(showgrid=False)
+    fig.update_yaxes(gridcolor="#e7edf3",zerolinecolor="#e7edf3")
+    st.plotly_chart(fig,width="stretch",config={"displayModeBar":False})
+def csv_download(label,df,filename,key):
+    st.download_button(label,data=df.to_csv(index=False).encode("utf-8-sig"),file_name=filename,mime="text/csv",key=key)
+def details(row):
+    c1,c2,c3,c4=st.columns(4)
+    c1.metric("Canal",row.channel);c2.metric("Agente",row.agent)
+    c3.metric("Equipe",row.team);c4.metric("SLA", "Cumprido" if row.sla_met else "Fora do prazo")
+    st.caption(f"{row.id} · {row.occurred_at.replace('T',' ')} · {row.reason} · {row.duration_seconds//60}min {row.duration_seconds%60:02d}s")
+    left,right=st.columns([1.5,1])
+    with left:
+        st.markdown("**Interação simulada**")
+        st.text(row.transcript)
+    with right:
+        st.markdown("**Contexto operacional**")
+        st.write(policy(row.reason, row.escalation_needed) if "[Sistema]" in row.record else CASES[row.reason][2])
+        st.write("Escalonamento necessário: "+("Sim" if row.escalation_needed else "Não"))
+        st.text(row.record)
+def scorecard(row,kind,existing=None):
+    prefix=f"{kind}-{row.id}"
+    st.subheader("Scorecard de avaliação")
+    st.caption("Conforme = 100% do peso; parcial = 50%; não conforme = 0. Falha crítica zera a nota final. N/A somente no escalonamento não aplicável.")
+    selected={};notes={}
+    with st.form(prefix):
+        evaluator=st.text_input("Avaliador",value=existing["evaluator"] if existing else ("QA Calibração" if kind=="calibration" else "QA 04"),key=prefix+"-evaluator")
+        for c in RUBRIC:
+            st.markdown(f"**{c.name} · {c.weight}%**"+(" · Critério crítico" if c.critical else ""))
+            st.caption(c.guidance)
+            values=[1.,0.] if c.critical else [1.,.5,0.]
+            if c.key=="escalation" and not row.escalation_needed:values=[None]
+            current=existing["ratings"][c.key] if existing else None
+            cols=st.columns([1,1.1])
+            with cols[0]:
+                if values==[None]:
+                    selected[c.key]=None
+                    st.caption("N/A · A triagem não exige encaminhamento.")
+                else:
+                    selected[c.key]=st.radio(c.name,values,index=values.index(current) if current in values else None,format_func=lambda x:LEVELS[x],horizontal=True,key=prefix+c.key,label_visibility="collapsed")
+            with cols[1]: notes[c.key]=st.text_input("Evidência (obrigatória em desvios)",value=existing["evidence"].get(c.key,"") if existing else "",placeholder="Trecho ou observação verificável",key=prefix+c.key+"-e")
+        feedback=st.text_area("Feedback e próximos passos",value=existing["feedback"] if existing else "",placeholder="Descreva o comportamento observado, impacto e orientação específica.")
+        submitted=st.form_submit_button("Salvar avaliação",type="primary",width="stretch")
+    if submitted:
+        try:
+            missing=[c.name for c in RUBRIC if selected[c.key] is None and (c.key!="escalation" or row.escalation_needed)]
+            if missing:
+                raise ValueError("Avalie os critérios pendentes: "+", ".join(missing)+".")
+            result=db.save_audit(row.id,kind,evaluator,selected,notes,feedback)
+            st.session_state["notice"]=f"Avaliação salva: {pct(result.final)}. "+("Falha crítica aplicada." if result.critical_failure else "Sem falha crítica.")
+            st.rerun()
+        except ValueError as e:st.error(str(e))
+
+def result_card(a):
+    cols=st.columns(3)
+    cols[0].metric("QA final",pct(a["final_score"]))
+    cols[1].metric("QA antes da penalidade",pct(a["raw_score"]))
+    cols[2].metric("Peso aplicável",str(a["applicable_weight"])+"%")
+    if a["critical_failure"]:st.error("Falha crítica: a pontuação final foi zerada.")
+    if a["feedback"]:st.info(a["feedback"])
+    suggestions=feedback_suggestion(a["ratings"],a["evidence"])
+    if suggestions:
+        with st.expander("Rascunho de feedback baseado nas evidências"):
+            st.caption("Sugestão baseada em regras, não em IA. Confirme a evidência e adapte o feedback antes de utilizar.")
+            for item in suggestions:
+                st.markdown("**"+item["criterion"]+(" · Falha crítica" if item["critical"] else "")+"**")
+                st.write("Observação registrada: "+(item["observation"] or "Sem observação registrada."))
+                st.write("Orientação proposta: "+item["recommendation"])
+
+if "notice" in st.session_state:
+    st.success(st.session_state.pop("notice"))
+
+if page=="Visão geral":
+    heading("Visão geral de qualidade","Acompanhe desempenho, cobertura de monitoria e experiência do cliente.")
+    k=kpis(filtered)
+    for group in [
+      [("QA médio",pct(k["qa"]),f"Meta simulada: {TARGET_QA:.0f}%"),("Monitorias",str(k["audited"]),f"{k['interactions']} interações no recorte"),("Cobertura",pct(k["coverage"]),"Monitoradas / recebidas"),("Falhas críticas",pct(k["critical_rate"]),"Sobre avaliações principais")],
+      [("Aprovadas",pct(k["pass_rate"]),f"QA ≥ {TARGET_QA:.0f}%"),("CSAT",pct(k["csat"]),f"{k['csat_n']} respostas (4–5 estrelas)"),("SLA",pct(k["sla"]),"Casos dentro do prazo"),("FCR",pct(k["fcr"]),"Resolvidos no primeiro contato")]]:
+        for col,(label,value,help_txt) in zip(st.columns(4),group):
+            col.metric(label,value,help=help_txt)
+    st.caption("QA e aprovação usam apenas avaliações principais realizadas. As demais métricas usam os respectivos denominadores. Segunda leitura de calibração não duplica o KPI.")
+    if not filtered_audits.empty:
+        left,right=st.columns([1.5,1])
+        with left:
+            st.subheader("Evolução do QA")
+            trend=filtered_audits.groupby("date",as_index=False).agg(qa=("final_score","mean"),n=("id","count"))
+            chart(go.Figure([
+                go.Scatter(x=trend.date,y=trend.qa,mode="lines+markers",name="QA médio",line=dict(color=PALETTE[0],width=3),customdata=trend.n,hovertemplate="%{x}<br>QA %{y:.1f}%<br>Avaliações %{customdata}<extra></extra>"),
+                go.Scatter(x=trend.date,y=[TARGET_QA]*len(trend),name="Meta",line=dict(color="#DC9755",dash="dash"),mode="lines")
+            ]).update_yaxes(range=[0,105],ticksuffix="%"))
+        with right:
+            st.subheader("QA por canal")
+            channel_qa=filtered_audits.groupby("channel",as_index=False).agg(qa=("final_score","mean"),n=("id","count"))
+            chart(px.bar(channel_qa,x="channel",y="qa",color="channel",color_discrete_sequence=PALETTE,text_auto=".1f",hover_data=["n"]).update_layout(showlegend=False).update_yaxes(range=[0,105],ticksuffix="%"))
+        st.subheader("Desempenho por equipe")
+        team=filtered.groupby("team").apply(lambda g:pd.Series(kpis(g)),include_groups=False).reset_index()
+        st.dataframe(team[["team","interactions","audited","coverage","qa","critical_rate","csat","sla","fcr"]].rename(columns={"team":"Equipe","interactions":"Interações","audited":"Avaliadas","coverage":"Cobertura %","qa":"QA %","critical_rate":"Críticas %","csat":"CSAT %","sla":"SLA %","fcr":"FCR %"}).round(1),hide_index=True,width="stretch")
+    else:
+        st.info("Não há avaliações principais no recorte. Registre uma monitoria para habilitar os indicadores correspondentes.")
+
+elif page=="Monitoria":
+    heading("Monitoria de atendimentos","Selecione a amostra, revise as interações e registre avaliações com evidências.")
+    tab1,tab2=st.tabs(["Fila e amostragem","Avaliar interação"])
+    with tab1:
+        st.subheader("Fila de monitoria")
+        st.caption("Amostra aleatória sem reposição. A opção proporcional preserva a composição por canal, usando maior resto.")
+        pool=filtered[filtered.audit_status=="Pendente"]
+        left,right=st.columns([1,2])
+        with left:
+            st.metric("Pendentes",len(pool))
+            size=st.number_input("Tamanho da amostra",min_value=1,max_value=max(1,len(pool)),value=min(12,max(1,len(pool))),step=1)
+            method=st.selectbox("Método",["Proporcional por canal","Aleatória simples"])
+            random_seed=st.number_input("Semente reprodutível",value=42,min_value=0,max_value=2**31-1)
+            if st.button("Gerar amostra",type="primary",disabled=pool.empty):
+                sm=sample_interactions(pool,size,random_seed,method=="Proporcional por canal")
+                st.session_state["sample_ids"]=sm.id.tolist()
+                st.success(f"{len(sm)} interações selecionadas. Abra a aba Avaliar interação.")
+        with right:
+            all_sample=st.session_state.get("sample_ids",[])
+            sm=filtered[filtered.id.isin(all_sample)]
+            if len(sm):
+                st.markdown("**Amostra ativa**")
+                st.dataframe(sm[["id","channel","agent","reason","audit_status"]],hide_index=True,width="stretch")
+                csv_download("Exportar amostra",sm[["id","channel","agent","team","reason","audit_status"]],"amostra.csv","sample_csv")
+            else:
+                st.info("Gere a amostra para criar uma fila de casos a revisar.")
+        st.markdown("**Interações no recorte**")
+        disp=filtered[["id","occurred_at","channel","agent","team","reason","audit_status","final_score"]].rename(columns={"id":"ID","occurred_at":"Data","channel":"Canal","agent":"Agente","team":"Equipe","reason":"Motivo","audit_status":"Status","final_score":"QA %"})
+        st.dataframe(disp,hide_index=True,width="stretch",height=280)
+    with tab2:
+        if not filtered.empty:
+            mode=st.radio("Fila",["Pendentes da amostra","Todos os pendentes","Avaliações registradas"],horizontal=True)
+            view=filtered[filtered.audit_status==("Avaliado" if mode=="Avaliações registradas" else "Pendente")]
+            if mode=="Pendentes da amostra":view=view[view.id.isin(st.session_state.get("sample_ids",[]))]
+            if view.empty:
+                st.info("Nenhuma interação nessa fila. Escolha outra fila ou gere uma amostra.")
+            else:
+                sid=st.selectbox("Interação",view.id.tolist(),format_func=lambda x:f"{x} · {view.loc[view.id==x,'channel'].iloc[0]} · {view.loc[view.id==x,'reason'].iloc[0]}",key=f"monitor-{mode}")
+                row=view[view.id==sid].iloc[0]
+                details(row)
+                old=db.get_audit(sid)
+                if old:result_card(old)
+                scorecard(row,"primary",old)
+
+elif page=="Calibração":
+    heading("Calibração de avaliações","Compare duas leituras independentes da mesma interação, sem duplicar a nota de produção.")
+    summary=calibration_summary(ratings,ids)
+    cols=st.columns(3)
+    cols[0].metric("Interações calibradas",len(summary))
+    cols[1].metric("Concordância média",pct(None if summary.empty else summary.agreement.mean()))
+    cols[2].metric("Kappa médio", "—" if summary.empty or summary.kappa.dropna().empty else f"{summary.kappa.mean():.2f}")
+    st.caption("Concordância exata e Kappa de Cohen calculados por interação em itens aplicáveis nas duas leituras. Kappa indefinido é omitido; divergências de N/A são sinalizadas.")
+    if not filtered_audits.empty:
+        calibrated=set(summary.id)
+        view_mode=st.radio("Situação da calibração",["Todas","Aguardando segunda leitura","Com segunda leitura"],horizontal=True)
+        eligible=[x for x in filtered_audits.id if view_mode=="Todas" or (x in calibrated)==(view_mode=="Com segunda leitura")]
+        if not eligible:
+            st.info("Nenhum caso nessa situação. Selecione outra opção.")
+            st.stop()
+        sid=st.selectbox("Selecione uma interação avaliada",eligible,format_func=lambda x:f"{x} · {filtered_audits.loc[filtered_audits.id==x,'channel'].iloc[0]}")
+        row=filtered_audits[filtered_audits.id==sid].iloc[0]
+        primary=db.get_audit(sid); second=db.get_audit(sid,"calibration")
+        if second:
+            st.subheader("Comparação de critérios")
+            result=agreement(primary["ratings"],second["ratings"])
+            s1,s2,s3,s4=st.columns(4)
+            s1.metric("QA principal",pct(primary["final_score"]));s2.metric("QA segunda leitura",pct(second["final_score"]));s3.metric("Concordância",pct(result["agreement"]));s4.metric("Kappa","—" if result["kappa"] is None else f"{result['kappa']:.3f}")
+            comparison=pd.DataFrame([{"Critério":c.name,"Principal":LEVELS[primary["ratings"][c.key]],"Segunda leitura":LEVELS[second["ratings"][c.key]],"Resultado":"Concordante" if primary["ratings"][c.key]==second["ratings"][c.key] else "Divergente"} for c in RUBRIC])
+            st.dataframe(comparison,hide_index=True,width="stretch")
+            st.caption(f"{primary['evaluator']} × {second['evaluator']} · {result['na_disagreement']} divergência(s) de aplicabilidade.")
+            diffs=[c for c in RUBRIC if primary["ratings"][c.key]!=second["ratings"][c.key]]
+            if diffs:
+                st.subheader("Pontos para discussão")
+                st.caption("Confira a evidência no registro antes de propor um consenso. A divergência não determina qual leitura está correta.")
+                for c in diffs:
+                    with st.container(border=True):
+                        st.markdown(f"**{c.name}** · {c.weight}% do peso"+(" · Crítico" if c.critical else ""))
+                        st.write(c.guidance)
+                        for col,reading,label in zip(st.columns(2),[primary,second],["Principal","Segunda leitura"]):
+                            col.markdown(f"**{label} · {LEVELS[reading['ratings'][c.key]]}**")
+                            col.text(reading["evidence"].get(c.key) or "Sem apontamento registrado.")
+                review=pd.DataFrame([{"Interação":sid,"Critério":c.name,"Principal":LEVELS[primary["ratings"][c.key]],"Segunda leitura":LEVELS[second["ratings"][c.key]],"Evidência principal":primary["evidence"][c.key],"Evidência segunda leitura":second["evidence"][c.key],"Regra":c.guidance} for c in diffs])
+                csv_download(f"Exportar divergências de {sid}",review,f"divergencias_{sid}.csv",f"case-diff-{sid}")
+            else:
+                st.success("As duas leituras coincidem em todos os critérios.")
+            with st.expander("Revisar interação e segunda leitura"):
+                details(row);scorecard(row,"calibration",second)
+        else:
+            st.info("A nota principal permanece oculta até salvar a segunda leitura.")
+            details(row);scorecard(row,"calibration")
+    else:
+        st.info("É necessário registrar uma monitoria principal no recorte.")
+    if not summary.empty:
+        st.subheader("Histórico de calibrações")
+        st.dataframe(summary.rename(columns={"id":"Interação","n":"Itens comparáveis","agreement":"Concordância %","kappa":"Kappa","na_disagreement":"N/A divergentes"}),hide_index=True,width="stretch")
+
+elif page=="Melhoria contínua":
+    heading("Melhoria contínua","Priorize não conformidades, registre hipóteses de causa e acompanhe ações.")
+    df=pareto(ratings,ids)
+    st.subheader("Pareto de não conformidades")
+    st.caption("Contagem de critérios com resultado parcial ou não conforme nas avaliações principais. Um atendimento pode conter mais de um desvio.")
+    if df.nonconformities.sum():
+        fig=make_subplots(specs=[[{"secondary_y":True}]])
+        fig.add_trace(go.Bar(x=df.criterion,y=df.nonconformities,name="Ocorrências",marker_color=PALETTE[0],hovertemplate="%{x}<br>%{y} ocorrência(s)<extra></extra>"),secondary_y=False)
+        fig.add_trace(go.Scatter(x=df.criterion,y=df.cumulative_pct,name="% acumulado",mode="lines+markers",line=dict(color=PALETTE[2],width=3)),secondary_y=True)
+        fig.add_hline(y=80,line_dash="dash",line_color="#9AA7B3",secondary_y=True)
+        fig.update_yaxes(title_text="Ocorrências",secondary_y=False)
+        fig.update_yaxes(range=[0,105],ticksuffix="%",title_text="% acumulado",secondary_y=True)
+        fig.update_xaxes(tickangle=-24)
+        chart(fig,390)
+    else:st.info("Nenhuma não conformidade neste recorte.")
+    st.dataframe(df[["criterion","applicable","nonconformities","rate","cumulative_pct"]].rename(columns={"criterion":"Critério","applicable":"Aplicáveis","nonconformities":"Desvios","rate":"Taxa de desvio %","cumulative_pct":"Acumulado %"}).round(1),hide_index=True,width="stretch")
+    st.subheader("Plano de ação")
+    st.caption("O Pareto prioriza investigação, mas não estabelece causalidade. As ações são globais, independentes dos filtros; valide as hipóteses antes de implementar mudanças.")
+    action_df=db.actions()
+    l,r=st.columns([1,1])
+    with l:
+        st.markdown("**Nova ação (5W2H simplificado)**")
+        with st.form("action_form"):
+            criterion=st.selectbox("Critério",df.key.tolist(),format_func=lambda k:RUBRIC_MAP[k].name)
+            title=st.text_input("O que será feito?")
+            hypothesis=st.text_area("Por quê? Hipótese de causa a validar")
+            measure=st.text_area("Como medir o efeito? Indicador e critério de sucesso")
+            owner=st.text_input("Responsável")
+            due=st.date_input("Prazo",value=date.today()+timedelta(days=14))
+            if st.form_submit_button("Registrar ação",type="primary"):
+                try:
+                    db.add_action(criterion,title,hypothesis,measure,owner,due)
+                    st.session_state["notice"]="Ação registrada."
+                    st.rerun()
+                except ValueError as e:st.error(str(e))
+    with r:
+        st.markdown("**Acompanhamento do plano**")
+        if action_df.empty:st.info("Nenhuma ação registrada.")
+        else:
+            for a in action_df.itertuples():
+                with st.expander(f"{a.status} · {a.title}"):
+                    st.caption(f"{RUBRIC_MAP[a.criterion].name} · {a.owner} · {a.due_date}")
+                    st.write("Hipótese:",a.hypothesis)
+                    st.write("Medição:",a.measure)
+                    status=st.selectbox("Status",["Aberta","Em andamento","Concluída"],index=["Aberta","Em andamento","Concluída"].index(a.status),key=f"status-{a.id}")
+                    if st.button("Atualizar status",key=f"save-{a.id}",disabled=status==a.status):
+                        db.update_action(a.id,status);st.rerun()
+
+elif page=="Relatórios":
+    heading("Relatórios e evidências","Exporte resultados filtrados em formato aberto para análise, apresentação ou auditoria.")
+    k=kpis(filtered)
+    report=pd.DataFrame([{"Indicador":label,"Valor":value,"Denominador":denom} for label,value,denom in [
+        ("Interações",k["interactions"],"Interações no recorte"),("Monitorias",k["audited"],"Avaliações principais"),
+        ("QA médio (%)",k["qa"],k["audited"]),("Aprovação (%)",k["pass_rate"],k["audited"]),
+        ("Falhas críticas (%)",k["critical_rate"],k["audited"]),("Cobertura (%)",k["coverage"],k["interactions"]),
+        ("CSAT (%)",k["csat"],k["csat_n"]),("FCR (%)",k["fcr"],k["interactions"]),
+        ("SLA (%)",k["sla"],k["interactions"]),("AHT (min)",k["aht"],k["interactions"])]])
+    st.subheader("Consolidado gerencial")
+    st.caption(f"Período: {start:%d/%m/%Y} a {end:%d/%m/%Y} · Dados simulados · Meta QA {TARGET_QA:.0f}%")
+    report["Denominador"]=report["Denominador"].astype(str)
+    display_report=report.copy()
+    display_report["Valor"]=[str(int(v)) if i<2 else ("—" if pd.isna(v) else f"{v:.2f}".replace(".",",")) for i,v in enumerate(report.Valor)]
+    st.dataframe(display_report,hide_index=True,width="stretch")
+    cols=st.columns(2)
+    with cols[0]:csv_download("Exportar consolidado de KPIs",report,"ccqi_kpis.csv","csv-kpis")
+    with cols[1]:csv_download("Exportar interações e score",filtered.drop(columns=["transcript","record","date"]),"ccqi_interacoes.csv","csv-interactions")
+    st.subheader("Evidências por critério")
+    detail=ratings[(ratings.kind=="primary")&ratings.interaction_id.isin(ids)].copy()
+    if not detail.empty: detail["criterio"]=detail.criterion.map(lambda k:RUBRIC_MAP[k].name);detail["resultado"]=detail.value.map(lambda v:"N/A" if pd.isna(v) else LEVELS[v])
+    evidence_view=detail.reindex(columns=["interaction_id","evaluator","criterio","resultado","evidence"]).rename(columns={
+        "interaction_id":"Interação","evaluator":"Avaliador","criterio":"Critério","resultado":"Resultado","evidence":"Evidência"})
+    st.dataframe(evidence_view,hide_index=True,width="stretch",height=280)
+    cols=st.columns(2)
+    with cols[0]:csv_download("Exportar evidências",detail,"ccqi_evidencias.csv","csv-evidences")
+    with cols[1]:csv_download("Exportar Pareto",pareto(ratings,ids),"ccqi_pareto.csv","csv-pareto")
+    st.subheader("Planos e calibrações")
+    cols=st.columns(2)
+    with cols[0]:csv_download("Exportar planos de ação",db.actions(),"ccqi_acoes.csv","csv-actions")
+    with cols[1]:csv_download("Exportar calibrações",calibration_summary(ratings,ids),"ccqi_calibracoes.csv","csv-cal")
+    with st.expander("Dicionário de métricas e limitações"):
+        st.markdown("""
+- **QA bruto:** pesos obtidos divididos pelo peso aplicável. **QA final:** zero quando há falha crítica na rubrica.
+- **QA médio:** média aritmética das notas finais principais; não ponderada por canal.
+- **Aprovação:** avaliações principais com QA final ≥ 90%. **Falhas críticas:** avaliações zeradas por critério crítico / avaliações principais.
+- **Cobertura:** interações com avaliação principal / interações no recorte.
+- **CSAT:** avaliações de satisfação de 4 ou 5 / respostas de satisfação válidas. Não é média de estrelas.
+- **FCR:** proporção de interações resolvidas no primeiro contato, segundo o flag simulado.
+- **SLA:** proporção de interações dentro do prazo simulado. **AHT:** média da duração registrada em minutos.
+- **Pareto:** desvio parcial ou total por critério; N/A não entra no denominador.
+- **Calibração:** segunda leitura por outro avaliador; não altera o QA médio. Kappa não ajustado por pesos.
+- Uma avaliação principal por interação; alterações substituem a versão anterior. Não há trilha de auditoria imutável, autenticação, gravações de áudio nem IA automática.
+- Todos os dados, pesos e metas desta demonstração são fictícios; não representam regras operacionais da Concentrix ou de seus clientes.
+""")
