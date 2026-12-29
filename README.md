@@ -22,6 +22,10 @@ O QA médio ficou 2,17 pontos percentuais abaixo da meta. Uma primeira investiga
 
 **Dados inteiramente sintéticos.** Este é um projeto independente, sem vínculo com a Concentrix. As políticas simuladas, pesos, metas, interações, resultados e nomes de agentes não são dados corporativos. Não utilize informações reais de clientes.
 
+## Demonstração por sessão
+
+Para testar a versão pública em sua máquina, siga a instalação abaixo e execute `python -m streamlit run demo.py`. Cada sessão usa um diretório temporário próprio e começa com os mesmos dados sintéticos. As alterações ficam disponíveis durante a sessão. Exporte os relatórios antes de recarregar a página. Use apenas informações fictícias.
+
 ## Executar localmente
 
 Requisitos: Python 3.11 ou 3.12 e acesso ao repositório de pacotes Python para a instalação inicial. Não há chave de API nem serviço externo obrigatório.

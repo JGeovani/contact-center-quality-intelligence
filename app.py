@@ -40,7 +40,8 @@ h1,h2,h3{letter-spacing:-.025em;color:#192e45;}
 </style>
 """,unsafe_allow_html=True)
 ROOT=Path(__file__).resolve().parent
-db=Database(os.getenv("CCQI_DB_PATH",str(ROOT/"data"/"ccqi_v02.sqlite")))
+demo_database = globals().get("DEMO_DATABASE")
+db = Database(demo_database or os.getenv("CCQI_DB_PATH", str(ROOT / "data" / "ccqi_v02.sqlite")))
 db.initialize()
 if not db.has_data():
     with st.spinner("Preparando a operação simulada..."):
@@ -69,6 +70,8 @@ with st.sidebar:
     teams=st.multiselect("Equipes",sorted(all_data.team.unique()),default=sorted(all_data.team.unique()))
     st.divider()
     st.markdown("**Ambiente de demonstração**")
+    if demo_database:
+        st.info("Suas alterações ficam nesta sessão. Exporte os resultados antes de recarregar a página.")
     st.caption("Operação fictícia · dados sintéticos · rubrica 1.0")
     st.caption("Não afiliado à Concentrix. Não utilizar dados reais de clientes.")
 
