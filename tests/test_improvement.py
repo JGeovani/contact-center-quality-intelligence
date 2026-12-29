@@ -81,6 +81,7 @@ def test_guided_demo(tmp_path, monkeypatch):
     assert find(app.metric,"Antes").value == "16,03%"
     assert find(app.metric,"Depois").value == "17,83%"
     assert any("Meta não atingida" in m.value for m in app.markdown)
+    assert any("+1,80 p.p." in m.value for m in app.markdown)
     find(app.text_area,"Interpretação e próximo passo").set_value("Revisar o roteiro")
     find(app.button,"Registrar verificação").click().run()
     assert not app.exception and any("Verificação #1" in e.label for e in app.expander)

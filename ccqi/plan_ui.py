@@ -148,7 +148,7 @@ def render(db, interactions, ratings, default):
             col.caption(f'{out[key+"_errors"]} desvios em {out[key+"_n"]} avaliações aplicáveis · '
                         f'{out[key+"_start"]} a {out[key+"_end"]}')
         delta = out["delta_pp"]
-        variation = "Sem comparação" if delta is None else f"{delta:+.2f} p.p.".replace(".", ",")
+        variation = "Sem comparação" if delta is None else f"{delta:+.2f}".replace(".", ",") + " p.p."
         st.markdown(f'**{out["result"]}** · Meta ≤ {pct(p["target"])} · Variação {variation}')
         st.caption("Comparação descritiva. Confira a cobertura das datas e o perfil das amostras. "
                    "A variação isolada não comprova efeito da ação.")
