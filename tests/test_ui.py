@@ -44,6 +44,9 @@ def test_pages_and_monitoring_flow(tmp_path,monkeypatch):
     by_label(at.text_area,"Por quê? Hipótese de causa a validar").set_value("Hipótese: checklist pouco claro")
     by_label(at.text_area,"Como medir o efeito? Indicador e critério de sucesso").set_value("Acompanhar taxa de desvio")
     by_label(at.text_input,"Responsável").set_value("QA teste")
+    for label in ["Qual problema foi observado?", "1º porquê", "Onde será aplicado?", "Como será executado?"]:
+        by_label(at.text_input,label).set_value("Teste simulado")
+    by_label(at.text_area,"Evidências e verificações pendentes").set_value("Registro fictício")
     by_label(at.button,"Registrar ação").click().run()
     assert not at.exception
     assert "Revisar registros" in db.actions().title.tolist()

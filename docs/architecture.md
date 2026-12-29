@@ -14,7 +14,9 @@
 | interactions | id, occurred_at, channel, team, agent, reason, duration_seconds, sla_met, fcr, csat, escalation_needed, transcript, record | Uma interação sintética |
 | audits | id, interaction_id, kind, evaluator, reviewed_at, rubric_version, raw_score, final_score, critical_failure, applicable_weight, feedback | Um principal e um de calibração por interação |
 | ratings | audit_id, criterion, value, evidence | Um resultado por critério da avaliação |
-| actions | id, criterion, title, hypothesis, measure, owner, due_date, status, created_at | Plano global por critério |
+| actions | id, criterion, title, hypothesis, measure, owner, due_date, status, created_at | Dados básicos da ação |
+| action_details | action_id, details | JSON com os porquês, evidências, campos complementares do 5W2H, escopo e meta |
+| action_reviews | review_id, action_id, saved_at, snapshot | Registro da configuração e dos resultados no momento da verificação, com nota do analista e horário UTC |
 
 IDs sintéticos servem para rastreabilidade. Avaliação e linhas de critérios são gravadas em transação. O esquema aplica chaves estrangeiras, restrições e unicidade. O sistema não mantém versões históricas das alterações dos scorecards.
 
@@ -46,4 +48,15 @@ O Pareto conta eventos de não conformidade (incluindo parcial): um contato pode
 
 ## Segurança e privacidade
 
-A aplicação roda localmente, sem enviar interações para modelos externos. Dados reais não devem ser utilizados no MVP. Produção exigiria controle de acesso, mascaramento/minimização, base legal, retenção e exclusão, logs de auditoria, governança dos critérios, segurança de integrações e validação das métricas.
+A aplicação roda localmente ou no Streamlit Community Cloud, sem enviar interações para modelos externos. Dados reais não devem ser utilizados no MVP. Produção exigiria controle de acesso, mascaramento/minimização, base legal, retenção e exclusão, logs de auditoria, governança dos critérios, segurança de integrações e validação das métricas.
+
+
+## Verificação de eficácia
+
+A inicialização cria as tabelas complementares sem substituir planos antigos. Para medir um plano anterior, complete os dados no formulário de edição. Os campos de investigação aceitam de um a cinco porquês consecutivos. A validação da hipótese é manual.
+
+O sistema compara janelas de igual duração pela data do atendimento. O dia da implementação é o primeiro do segundo período. A contagem inclui somente avaliações principais com critério aplicável. Resultados parciais e não conformes contam como desvios. O filtro do plano prevalece sobre o painel lateral. Os canais e equipes são comparados pelo mesmo filtro em ambos os períodos.
+
+A variação em pontos percentuais é a taxa posterior menos a anterior. A meta é o limite máximo da taxa posterior, antes do arredondamento. Se uma janela não atingir o mínimo, o resultado fica inconclusivo. Se exceder o intervalo da base com amostra suficiente, o período é indicado como incompleto. Não há imputação de dados nem teste de significância. Verifique lacunas internas e mudanças na composição das amostras.
+
+O relatório de planos é recalculado com a base disponível. Cada verificação salva preserva os números daquele momento e a configuração usada. O histórico não é uma trilha imutável de auditoria. Na demonstração pública ele existe apenas durante a sessão.

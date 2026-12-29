@@ -8,6 +8,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from ccqi.db import Database
+from ccqi import improvement as imp
 from ccqi.seed import seed, CASES
 from ccqi.scenarios import policy
 from ccqi.scoring import RUBRIC, RUBRIC_VERSION, TARGET_QA, LEVELS, score, agreement, feedback_suggestion
@@ -92,7 +93,12 @@ def chart(fig,height=320):
     fig.update_yaxes(gridcolor="#e7edf3",zerolinecolor="#e7edf3")
     st.plotly_chart(fig,width="stretch",config={"displayModeBar":False})
 def csv_download(label,df,filename,key):
-    st.download_button(label,data=df.to_csv(index=False).encode("utf-8-sig"),file_name=filename,mime="text/csv",key=key)
+    # Evita fórmulas em campos livres abertos em planilhas.
+    def safe(value):
+        if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+            return "'" + value
+        return value
+    st.download_button(label,data=df.map(safe).to_csv(index=False).encode("utf-8-sig"),file_name=filename,mime="text/csv",key=key)
 def details(row):
     c1,c2,c3,c4=st.columns(4)
     c1.metric("Canal",row.channel);c2.metric("Agente",row.agent)
@@ -299,37 +305,8 @@ elif page=="Melhoria contínua":
         chart(fig,390)
     else:st.info("Nenhuma não conformidade neste recorte.")
     st.dataframe(df[["criterion","applicable","nonconformities","rate","cumulative_pct"]].rename(columns={"criterion":"Critério","applicable":"Aplicáveis","nonconformities":"Desvios","rate":"Taxa de desvio %","cumulative_pct":"Acumulado %"}).round(1),hide_index=True,width="stretch")
-    st.subheader("Plano de ação")
-    st.caption("O Pareto prioriza investigação, mas não estabelece causalidade. As ações são globais, independentes dos filtros; valide as hipóteses antes de implementar mudanças.")
-    action_df=db.actions()
-    l,r=st.columns([1,1])
-    with l:
-        st.markdown("**Nova ação (5W2H simplificado)**")
-        with st.form("action_form"):
-            criterion=st.selectbox("Critério",df.key.tolist(),format_func=lambda k:RUBRIC_MAP[k].name)
-            title=st.text_input("O que será feito?")
-            hypothesis=st.text_area("Por quê? Hipótese de causa a validar")
-            measure=st.text_area("Como medir o efeito? Indicador e critério de sucesso")
-            owner=st.text_input("Responsável")
-            due=st.date_input("Prazo",value=date.today()+timedelta(days=14))
-            if st.form_submit_button("Registrar ação",type="primary"):
-                try:
-                    db.add_action(criterion,title,hypothesis,measure,owner,due)
-                    st.session_state["notice"]="Ação registrada."
-                    st.rerun()
-                except ValueError as e:st.error(str(e))
-    with r:
-        st.markdown("**Acompanhamento do plano**")
-        if action_df.empty:st.info("Nenhuma ação registrada.")
-        else:
-            for a in action_df.itertuples():
-                with st.expander(f"{a.status} · {a.title}"):
-                    st.caption(f"{RUBRIC_MAP[a.criterion].name} · {a.owner} · {a.due_date}")
-                    st.write("Hipótese:",a.hypothesis)
-                    st.write("Medição:",a.measure)
-                    status=st.selectbox("Status",["Aberta","Em andamento","Concluída"],index=["Aberta","Em andamento","Concluída"].index(a.status),key=f"status-{a.id}")
-                    if st.button("Atualizar status",key=f"save-{a.id}",disabled=status==a.status):
-                        db.update_action(a.id,status);st.rerun()
+    from ccqi.plan_ui import render
+    render(db, all_data, ratings, df.iloc[0]["key"])
 
 elif page=="Relatórios":
     heading("Relatórios e evidências","Exporte resultados filtrados em formato aberto para análise, apresentação ou auditoria.")
@@ -360,7 +337,10 @@ elif page=="Relatórios":
     with cols[1]:csv_download("Exportar Pareto",pareto(ratings,ids),"ccqi_pareto.csv","csv-pareto")
     st.subheader("Planos e calibrações")
     cols=st.columns(2)
-    with cols[0]:csv_download("Exportar planos de ação",db.actions(),"ccqi_acoes.csv","csv-actions")
+    from ccqi.plan_ui import report
+    st.caption("Planos e verificações usam os períodos e filtros de cada plano.")
+    csv_download("Exportar histórico de verificações",imp.history(db),"ccqi_verificacoes.csv","csv-history")
+    with cols[0]:csv_download("Exportar planos de ação",report(db,all_data,ratings),"ccqi_acoes.csv","csv-actions")
     with cols[1]:csv_download("Exportar calibrações",calibration_summary(ratings,ids),"ccqi_calibracoes.csv","csv-cal")
     with st.expander("Dicionário de métricas e limitações"):
         st.markdown("""

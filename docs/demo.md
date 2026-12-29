@@ -16,7 +16,7 @@ Abra uma interação já calibrada. Compare as classificações por critério. E
 
 ## 4. Melhoria contínua (60 segundos)
 
-Mostre o gráfico de Pareto. Escolha um dos desvios mais frequentes, registre hipótese de causa e uma medida verificável; atribua responsável e prazo. Explique que é necessário validar a hipótese com novas evidências, acompanhando o indicador após a intervenção.
+Na base inicial, abra o exemplo guiado de encerramento antes de alterar as avaliações ou use uma sessão nova. Diferencie o desvio observado da hipótese sobre o roteiro. Revise os cinco porquês e registre o plano 5W2H. Mostre que a ação consta como concluída e a taxa de desvios passou de 16,03% para 17,83%, acima da meta de 12%. Registre uma verificação propondo revisar o perfil dos casos. A diferença não comprova efeito da intervenção simulada.
 
 ## 5. Relatório (30 segundos)
 

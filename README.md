@@ -43,6 +43,19 @@ O critério de encerramento e próximos passos concentrou **44 dos 211 desvios**
 
 Para reduzir o volume de desvios, a primeira hipótese a testar é se os agentes deixam de informar os próximos passos. Revise os 44 registros, classifique as omissões e compare a taxa de encerramento inadequado em uma nova amostra com composição semelhante por canal. A referência inicial é 44 em 260 (16,9%).
 
+### Exercício de eficácia · 5 Porquês e 5W2H
+
+Em **Melhoria contínua**, escolha **Exemplo guiado · Encerramento** em **Criar ou editar**. Revise as hipóteses, confira o plano e clique em **Registrar ação**. A simulação considera 16 de novembro como data de implementação. A meta ilustrativa é ficar em até 12% de desvios, com pelo menos 30 avaliações aplicáveis em cada período.
+
+| Período | Desvios | Avaliações aplicáveis | Taxa |
+|---|---:|---:|---:|
+| 1 a 15 de novembro | 21 | 131 | 16,03% |
+| 16 a 30 de novembro | 23 | 129 | 17,83% |
+
+A ação simulada foi concluída, mas **a meta não foi atingida**. A taxa subiu 1,80 ponto percentual. Antes de rever o roteiro, compare o perfil dos atendimentos e confira as evidências dos 23 desvios. A intervenção é hipotética e a comparação não demonstra causalidade.
+
+Registre sua interpretação em **Registrar verificação**. Em **Relatórios**, exporte o histórico antes de encerrar a sessão. Os resultados acima correspondem à base inicial sem alterações.
+
 ## Relatórios · Como conferir os resultados?
 
 O QA médio considera 260 monitorias. A satisfação (CSAT) considera as 270 respostas válidas à pesquisa. A cobertura usa as 360 interações. O painel arredonda os percentuais para uma casa decimal e o consolidado exibe duas.
@@ -93,7 +106,7 @@ Abra o endereço informado no terminal (normalmente http://localhost:8501). No p
 | Visão geral | QA médio, aprovação, cobertura, falhas críticas, CSAT, SLA e FCR; evolução diária, comparação por canal/equipe; filtros por data, canal e equipe |
 | Monitoria | Fila de pendentes, amostra aleatória simples ou proporcional por canal com semente, registros sintéticos, scorecards com pesos, evidências obrigatórias para desvios e rascunho de feedback baseado em regras |
 | Calibração | Segunda avaliação independente, diferença de notas, divergências por critério, concordância exata e Kappa de Cohen |
-| Melhoria contínua | Pareto de não conformidades, hipóteses de causa a validar, planos de ação com responsável, prazo, indicador e status |
+| Melhoria contínua | Pareto, 5 Porquês, plano 5W2H, comparação antes e depois e histórico de verificações |
 | Relatórios | Consolidação de indicadores e exportações CSV de interações, evidências, Pareto, calibrações e ações |
 
 ## Rubrica e regras de cálculo
@@ -120,6 +133,8 @@ A avaliação de calibração não entra no QA médio, evitando dupla contagem. 
 ```text
 app.py                 Streamlit, páginas, visualizações e interações
 ccqi/
+  improvement.py       Validação dos planos, comparação de períodos e histórico
+  plan_ui.py           Investigação, edição, acompanhamento e relatórios
   scoring.py           Rubrica, cálculo de QA e concordância
   db.py                SQLite, validações, persistência e consultas
   seed.py              Gerador determinístico de cenários sintéticos

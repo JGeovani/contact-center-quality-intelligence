@@ -4,6 +4,7 @@ import sqlite3
 from datetime import datetime, timezone
 from contextlib import contextmanager
 import pandas as pd
+from .improvement import SCHEMA as PLAN_SCHEMA
 from .scoring import RUBRIC, RUBRIC_VERSION, score
 
 SCHEMA = """
@@ -51,7 +52,7 @@ class Database:
 
     def initialize(self):
         with self.connect() as con:
-            con.executescript(SCHEMA)
+            con.executescript(SCHEMA + PLAN_SCHEMA)
 
     def has_data(self) -> bool:
         with self.connect() as con:
