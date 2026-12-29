@@ -310,6 +310,18 @@ elif page=="Melhoria contínua":
 
 elif page=="Relatórios":
     heading("Relatórios e evidências","Exporte resultados filtrados em formato aberto para análise, apresentação ou auditoria.")
+    from ccqi.plan_ui import report as plan_report
+    from ccqi.executive import executive_pdf
+    action_report = plan_report(db, all_data, ratings)
+    st.subheader("Relatório executivo de qualidade")
+    st.caption("Os indicadores e desvios seguem os filtros laterais. O PDF inclui todos os planos, com os responsáveis e os períodos próprios de cada ação.")
+    if not filtered.empty:
+        st.download_button(
+            "Baixar relatório executivo (PDF)",
+            data=executive_pdf(filtered, ratings, action_report, start, end, channels, teams),
+            file_name=f"CCQI_{start:%Y-%m-%d}_{end:%Y-%m-%d}.pdf",
+            mime="application/pdf", type="primary", key="executive_pdf",
+        )
     k=kpis(filtered)
     report=pd.DataFrame([{"Indicador":label,"Valor":value,"Denominador":denom} for label,value,denom in [
         ("Interações",k["interactions"],"Interações no recorte"),("Monitorias",k["audited"],"Avaliações principais"),
@@ -337,10 +349,9 @@ elif page=="Relatórios":
     with cols[1]:csv_download("Exportar Pareto",pareto(ratings,ids),"ccqi_pareto.csv","csv-pareto")
     st.subheader("Planos e calibrações")
     cols=st.columns(2)
-    from ccqi.plan_ui import report
     st.caption("Planos e verificações usam os períodos e filtros de cada plano.")
     csv_download("Exportar histórico de verificações",imp.history(db),"ccqi_verificacoes.csv","csv-history")
-    with cols[0]:csv_download("Exportar planos de ação",report(db,all_data,ratings),"ccqi_acoes.csv","csv-actions")
+    with cols[0]:csv_download("Exportar planos de ação",action_report,"ccqi_acoes.csv","csv-actions")
     with cols[1]:csv_download("Exportar calibrações",calibration_summary(ratings,ids),"ccqi_calibracoes.csv","csv-cal")
     with st.expander("Dicionário de métricas e limitações"):
         st.markdown("""

@@ -20,7 +20,7 @@ Na base inicial, abra o exemplo guiado de encerramento antes de alterar as avali
 
 ## 5. Relatório (30 segundos)
 
-Exporte o consolidado de KPIs e o relatório de evidências em CSV. Mostre o vínculo entre as métricas e os registros.
+Abra Relatórios e baixe o PDF executivo. Compare a nota de cada canal com a meta. Mostre a diferença entre o critério com mais ocorrências e o de maior taxa. Confira o plano de encerramento no acompanhamento global. Use o CSV de evidências para investigar os casos.
 
 ## 6. Decisão (30 segundos)
 

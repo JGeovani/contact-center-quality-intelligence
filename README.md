@@ -1,6 +1,6 @@
 # Contact Center Quality Intelligence (CCQI)
 
-[**Abrir demonstração interativa**](https://contact-center-quality-intelligence.streamlit.app/) · [Explorar o caso CC-0024](docs/calibracao.md) · [Executar localmente](#executar-localmente)
+[**Abrir demonstração interativa**](https://contact-center-quality-intelligence.streamlit.app/) · [Relatório executivo em PDF](docs/CCQI-2026-11.pdf) · [Explorar o caso CC-0024](docs/calibracao.md) · [Executar localmente](#executar-localmente)
 
 O CCQI simula a rotina de um analista de qualidade em atendimentos por telefone, chat e e-mail. O analista seleciona uma amostra, compara avaliações com as evidências do atendimento e registra ações de melhoria.
 
@@ -58,6 +58,12 @@ Registre sua interpretação em **Registrar verificação**. Em **Relatórios**,
 
 ## Relatórios · Como conferir os resultados?
 
+Em **Relatórios**, selecione **Baixar relatório executivo (PDF)**. A primeira página compara o QA dos canais com a meta e indica prioridades de investigação. A segunda detalha os desvios por critério e os planos de ação. O documento ganha páginas adicionais quando há mais de dois planos.
+
+O período, os canais e as equipes selecionados delimitam os indicadores e o Pareto. A seção global inclui todos os planos, inclusive os de outras equipes. Cada plano usa suas próprias janelas de medição. Confira os responsáveis e os textos cadastrados antes de compartilhar o arquivo.
+
+[Ver o relatório inicial de novembro de 2026](docs/CCQI-2026-11.pdf)
+
 O QA médio considera 260 monitorias. A satisfação (CSAT) considera as 270 respostas válidas à pesquisa. A cobertura usa as 360 interações. O painel arredonda os percentuais para uma casa decimal e o consolidado exibe duas.
 
 ![Consolidado gerencial com os valores e as bases de cálculo dos indicadores](docs/imagens/relatorios.jpg)
@@ -107,7 +113,7 @@ Abra o endereço informado no terminal (normalmente http://localhost:8501). No p
 | Monitoria | Fila de pendentes, amostra aleatória simples ou proporcional por canal com semente, registros sintéticos, scorecards com pesos, evidências obrigatórias para desvios e rascunho de feedback baseado em regras |
 | Calibração | Segunda avaliação independente, diferença de notas, divergências por critério, concordância exata e Kappa de Cohen |
 | Melhoria contínua | Pareto, 5 Porquês, plano 5W2H, comparação antes e depois e histórico de verificações |
-| Relatórios | Consolidação de indicadores e exportações CSV de interações, evidências, Pareto, calibrações e ações |
+| Relatórios | PDF executivo, consolidação de indicadores e exportações CSV de interações, evidências, Pareto, calibrações e ações |
 
 ## Rubrica e regras de cálculo
 
@@ -138,6 +144,7 @@ ccqi/
   scoring.py           Rubrica, cálculo de QA e concordância
   db.py                SQLite, validações, persistência e consultas
   seed.py              Gerador determinístico de cenários sintéticos
+  executive.py         Geração do relatório executivo em PDF
   analytics.py         Indicadores, Pareto, amostragem e calibrações
 tests/
   test_core.py         Testes de lógica e armazenamento
