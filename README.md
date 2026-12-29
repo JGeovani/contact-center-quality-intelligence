@@ -93,6 +93,7 @@ ccqi/
   analytics.py         Indicadores, Pareto, amostragem e calibrações
 tests/
   test_core.py         Testes de lógica e armazenamento
+  test_demo.py         Reprodução dos indicadores e do caso CC-0024
   test_ui.py           Testes de navegação e fluxos de gravação
 data/                  CSVs sintéticos; SQLite criado na primeira execução
 docs/                  Arquitetura, dicionário de dados e roteiro de demonstração
