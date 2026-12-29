@@ -1,5 +1,7 @@
 # Contact Center Quality Intelligence (CCQI)
 
+**[Abrir demonstração interativa](https://contact-center-quality-intelligence.streamlit.app/)** · Dados sintéticos · Alterações temporárias por sessão
+
 Como dois avaliadores chegam a **85% e 0%** para o mesmo atendimento? No [caso CC-0024](docs/calibracao.md), ambos identificam uma falha de comunicação. A segunda leitura também aponta uma falha crítica de segurança. O registro do sistema mostra que a validação ocorreu antes da consulta. Essa evidência permite discutir a divergência sem confundir a nota de calibração com a nota da operação.
 
 O CCQI simula a monitoria de atendimentos por telefone, chat e e-mail. Com Python, Streamlit, Pandas e SQLite, é possível selecionar uma amostra, avaliar cada atendimento, comparar leituras e acompanhar planos de ação.
