@@ -1,0 +1,22 @@
+// Execute na exibição de consulta DAX após atualizar o modelo.
+EVALUATE
+ROW(
+    "Interações", [Interações], "Monitorias", [Monitorias],
+    "Cobertura", [Cobertura], "QA", [QA médio], "Aprovação", [Aprovação],
+    "Críticas", [Falhas críticas], "CSAT", [CSAT], "FCR", [FCR],
+    "SLA", [SLA], "TMA", [TMA em min], "Desvios", [Desvios],
+    "Pares", [Calibrações], "QA dos pares", [QA dos pares],
+    "Segunda leitura", [QA da segunda leitura],
+    "Comparáveis", [Comparáveis], "Concordância", [Concordância],
+    "Divergências", [Divergências]
+)
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(
+        Criterios[Critério],
+        "Itens aplicáveis", [Aplicáveis],
+        "Desvios principais", [Desvios],
+        "Divergências", [Divergências]
+    ),
+    Atendimentos[ID] = "CC-0024"
+)

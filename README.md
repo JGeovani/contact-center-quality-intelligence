@@ -1,6 +1,6 @@
 # Contact Center Quality Intelligence (CCQI)
 
-[**Abrir demonstração interativa**](https://contact-center-quality-intelligence.streamlit.app/) · [Relatório executivo em PDF](docs/CCQI-2026-11.pdf) · [Explorar o caso CC-0024](docs/calibracao.md) · [Executar localmente](#executar-localmente)
+[**Abrir demonstração interativa**](https://contact-center-quality-intelligence.streamlit.app/) · [Power BI](powerbi/README.md) · [Relatório executivo em PDF](docs/CCQI-2026-11.pdf) · [Explorar o caso CC-0024](docs/calibracao.md) · [Executar localmente](#executar-localmente)
 
 O CCQI simula a rotina de um analista de qualidade em atendimentos por telefone, chat e e-mail. O analista seleciona uma amostra, compara avaliações com as evidências do atendimento e registra ações de melhoria.
 
@@ -13,6 +13,12 @@ Em novembro de 2026, **260 das 360 interações** receberam uma avaliação prin
 ![Painel de novembro com QA, monitorias, cobertura, falhas críticas, aprovação, satisfação, SLA e resolução no primeiro contato](docs/imagens/visao-geral.jpg)
 
 Das 260 avaliações, 185 atingiram a meta e 17 receberam zero por falha crítica. Uma primeira ação seria revisar as evidências desses 17 casos antes de recomendar treinamento.
+
+## Painel complementar no Power BI
+
+[Baixar o projeto para Windows](https://github.com/JGeovani/contact-center-quality-intelligence/raw/main/powerbi/CCQI-PowerBI.zip) · [Ver instruções e resultados de referência](powerbi/README.md)
+
+O projeto PBIP contém 20 medidas DAX e duas páginas. **Visão executiva** acompanha as 260 monitorias. **Desvios e calibração** compara as duas notas dos mesmos 53 atendimentos com segunda leitura e permite investigar o caso CC-0024. Os dados sintéticos estão incorporados. Extraia a pasta inteira, abra `CCQI.pbip` e clique em **Atualizar**. A validação estrutural foi concluída. A abertura no Power BI Desktop ainda não foi testada.
 
 ## Calibração · Como o mesmo atendimento recebeu 85% e 0%?
 

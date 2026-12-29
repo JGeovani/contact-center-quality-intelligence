@@ -9,3 +9,6 @@ data/*.sqlite*
 .streamlit/secrets.toml
 *.sqlite*
 *.db
+**/.pbi/
+**/*.abf
+*.pbix
