@@ -1,28 +1,55 @@
 # Contact Center Quality Intelligence (CCQI)
 
-**[Abrir demonstração interativa](https://contact-center-quality-intelligence.streamlit.app/)** · Dados sintéticos · Alterações temporárias por sessão
+[**Abrir demonstração interativa**](https://contact-center-quality-intelligence.streamlit.app/) · [Explorar o caso CC-0024](docs/calibracao.md) · [Executar localmente](#executar-localmente)
 
-Como dois avaliadores chegam a **85% e 0%** para o mesmo atendimento? No [caso CC-0024](docs/calibracao.md), ambos identificam uma falha de comunicação. A segunda leitura também aponta uma falha crítica de segurança. O registro do sistema mostra que a validação ocorreu antes da consulta. Essa evidência permite discutir a divergência sem confundir a nota de calibração com a nota da operação.
+O CCQI simula a rotina de um analista de qualidade em atendimentos por telefone, chat e e-mail. O analista seleciona uma amostra, compara avaliações com as evidências do atendimento e registra ações de melhoria.
 
-O CCQI simula a monitoria de atendimentos por telefone, chat e e-mail. Com Python, Streamlit, Pandas e SQLite, é possível selecionar uma amostra, avaliar cada atendimento, comparar leituras e acompanhar planos de ação.
+Projeto independente, sem vínculo com a Concentrix. **Todos os dados, procedimentos e metas são fictícios.** Use apenas informações simuladas. As alterações na demonstração pública ficam na sessão do visitante.
 
-## Resultados da demonstração
+## Visão geral
 
-| Indicador | Novembro de 2026 · dados sintéticos |
-|---|---:|
-| Interações | 360 |
-| Monitorias principais | 260 |
-| Cobertura | 72,22% |
-| Segundas leituras | 53 |
-| QA médio | 87,83% |
-| Aprovação com meta de 90% | 71,15% |
-| Falhas críticas | 17 de 260 (6,54%) |
+Em novembro de 2026, **260 das 360 interações** receberam uma avaliação principal. A nota média de qualidade (QA) foi **87,83%**, 2,17 pontos percentuais abaixo da meta de 90%. As 53 segundas leituras servem para calibração e ficam fora dessa média.
 
-O QA médio ficou 2,17 pontos percentuais abaixo da meta. Uma primeira investigação seria revisar os 17 casos zerados e conferir quais evidências sustentam cada falha crítica. As 53 segundas leituras ficam fora da média.
+![Painel de novembro com QA, monitorias, cobertura, falhas críticas, aprovação, satisfação, SLA e resolução no primeiro contato](docs/imagens/visao-geral.jpg)
 
-[Indicadores em CSV](data/demo_kpis.csv) · [Avaliações](data/demo_audits.csv) · [Roteiro de demonstração](docs/demo.md)
+Das 260 avaliações, 185 atingiram a meta e 17 receberam zero por falha crítica. Uma primeira ação seria revisar as evidências desses 17 casos antes de recomendar treinamento.
 
-**Dados inteiramente sintéticos.** Este é um projeto independente, sem vínculo com a Concentrix. As políticas simuladas, pesos, metas, interações, resultados e nomes de agentes não são dados corporativos. Não utilize informações reais de clientes.
+## Calibração · Como o mesmo atendimento recebeu 85% e 0%?
+
+Na demonstração, abra **Calibração**, selecione **Com segunda leitura** e procure **CC-0024**. Os dois avaliadores concordaram em seis dos oito critérios. Ambos descontaram 15 pontos pela resposta “Já expliquei, preste atenção”.
+
+![Chat CC-0024 com nota principal de 85%, segunda leitura de 0% e concordância de 75%](docs/imagens/calibracao.jpg)
+
+| Critério em discussão | Evidência do atendimento | Decisão sugerida |
+|---|---|---|
+| Segurança e privacidade | O sistema registrou a validação da identidade antes da consulta. | Retirar a falha crítica da segunda leitura. |
+| Escalonamento | O chamado seguiu para Suporte de contas com o histórico anexado. | Manter o encaminhamento como conforme. |
+
+A segunda leitura somou 65 pontos brutos. A marcação de falha crítica em segurança zerou a nota final. **A recomendação é manter 85%** e orientar o agente sobre como responder ao cliente. A decisão de consenso cabe aos avaliadores.
+
+[Consultar o diálogo e o registro do caso no CSV](data/demo_interactions.csv) · [Ver a proposta de feedback e acompanhamento](docs/calibracao.md)
+
+## Monitoria · Como selecionar os casos?
+
+Entre os 100 atendimentos pendentes, a amostra abaixo seleciona 12 sem reposição. O método distribui os casos proporcionalmente por canal. Para reproduzir a seleção, mantenha os filtros iniciais e use a semente 42.
+
+![Fila com 100 pendências e parte da amostra de 12 casos de telefone, chat e e-mail](docs/imagens/monitoria.jpg)
+
+## Melhoria contínua · O que investigar primeiro?
+
+O critério de encerramento e próximos passos concentrou **44 dos 211 desvios**. Já o escalonamento apresentou a maior taxa de desvio, **12 em 68 casos aplicáveis (17,6%)**. Um atendimento pode ter mais de um desvio.
+
+![Pareto em tabela com a quantidade de casos aplicáveis, desvios, taxa e percentual acumulado de oito critérios](docs/imagens/pareto.jpg)
+
+Para reduzir o volume de desvios, a primeira hipótese a testar é se os agentes deixam de informar os próximos passos. Revise os 44 registros, classifique as omissões e compare a taxa de encerramento inadequado em uma nova amostra com composição semelhante por canal. A referência inicial é 44 em 260 (16,9%).
+
+## Relatórios · Como conferir os resultados?
+
+O QA médio considera 260 monitorias. A satisfação (CSAT) considera as 270 respostas válidas à pesquisa. A cobertura usa as 360 interações. O painel arredonda os percentuais para uma casa decimal e o consolidado exibe duas.
+
+![Consolidado gerencial com os valores e as bases de cálculo dos indicadores](docs/imagens/relatorios.jpg)
+
+[Indicadores](data/demo_kpis.csv) · [Avaliações](data/demo_audits.csv) · [Evidências por critério](data/demo_ratings.csv) · [Planos de ação](data/demo_actions.csv) · [Roteiro de demonstração](docs/demo.md)
 
 ## Demonstração por sessão
 
