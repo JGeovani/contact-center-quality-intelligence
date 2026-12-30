@@ -1,0 +1,46 @@
+// CCQI | Base sintética inicial de novembro de 2026
+// Execute a consulta inteira após Atualizar. Taxas em escala de 0 a 1.
+// Não altera o modelo. Valores em branco são divergências, inclusive quando se espera zero.
+EVALUATE
+VAR ChecksCCQI =
+    UNION(
+        ROW("Teste", "01 | Interações", "Esperado", 1.0 * (360), "Calculado", 1.0 * [Interações]),
+        ROW("Teste", "02 | Monitorias", "Esperado", 1.0 * (260), "Calculado", 1.0 * [Monitorias]),
+        ROW("Teste", "03 | Cobertura", "Esperado", 1.0 * (260 / 360), "Calculado", 1.0 * [Cobertura]),
+        ROW("Teste", "04 | QA médio", "Esperado", 1.0 * (0.878253076923077), "Calculado", 1.0 * [QA médio]),
+        ROW("Teste", "05 | Meta QA", "Esperado", 1.0 * (0.9), "Calculado", 1.0 * [Meta QA]),
+        ROW("Teste", "06 | Aprovação", "Esperado", 1.0 * (185 / 260), "Calculado", 1.0 * [Aprovação]),
+        ROW("Teste", "07 | Falhas críticas", "Esperado", 1.0 * (17 / 260), "Calculado", 1.0 * [Falhas críticas]),
+        ROW("Teste", "08 | CSAT", "Esperado", 1.0 * (231 / 270), "Calculado", 1.0 * [CSAT]),
+        ROW("Teste", "09 | FCR", "Esperado", 1.0 * (227 / 360), "Calculado", 1.0 * [FCR]),
+        ROW("Teste", "10 | SLA", "Esperado", 1.0 * (323 / 360), "Calculado", 1.0 * [SLA]),
+        ROW("Teste", "11 | TMA em min", "Esperado", 1.0 * (8.761805555555556), "Calculado", 1.0 * [TMA em min]),
+        ROW("Teste", "12 | Calibrações", "Esperado", 1.0 * (53), "Calculado", 1.0 * [Calibrações]),
+        ROW("Teste", "13 | QA dos pares", "Esperado", 1.0 * (0.85568679245283), "Calculado", 1.0 * [QA dos pares]),
+        ROW("Teste", "14 | QA da segunda leitura", "Esperado", 1.0 * (0.708043396226415), "Calculado", 1.0 * [QA da segunda leitura]),
+        ROW("Teste", "15 | Aplicáveis", "Esperado", 1.0 * (1888), "Calculado", 1.0 * [Aplicáveis]),
+        ROW("Teste", "16 | Desvios", "Esperado", 1.0 * (211), "Calculado", 1.0 * [Desvios]),
+        ROW("Teste", "17 | Taxa de desvio", "Esperado", 1.0 * (211 / 1888), "Calculado", 1.0 * [Taxa de desvio]),
+        ROW("Teste", "18 | Comparáveis", "Esperado", 1.0 * (388), "Calculado", 1.0 * [Comparáveis]),
+        ROW("Teste", "19 | Concordância", "Esperado", 1.0 * (354 / 388), "Calculado", 1.0 * [Concordância]),
+        ROW("Teste", "20 | Divergências", "Esperado", 1.0 * (34), "Calculado", 1.0 * [Divergências]),
+        ROW("Teste", "21 | Chat - Monitorias", "Esperado", 1.0 * (97), "Calculado", 1.0 * CALCULATE([Monitorias], Atendimentos[Canal] = "Chat")),
+        ROW("Teste", "22 | Chat - QA médio", "Esperado", 1.0 * (0.86085567), "Calculado", 1.0 * CALCULATE([QA médio], Atendimentos[Canal] = "Chat")),
+        ROW("Teste", "23 | CC-0024 - QA dos pares", "Esperado", 1.0 * (0.85), "Calculado", 1.0 * CALCULATE([QA dos pares], Atendimentos[ID] = "CC-0024")),
+        ROW("Teste", "24 | CC-0024 - QA da segunda leitura", "Esperado", 1.0 * (0), "Calculado", 1.0 * CALCULATE([QA da segunda leitura], Atendimentos[ID] = "CC-0024")),
+        ROW("Teste", "25 | CC-0024 - Concordância", "Esperado", 1.0 * (0.75), "Calculado", 1.0 * CALCULATE([Concordância], Atendimentos[ID] = "CC-0024")),
+        ROW("Teste", "26 | CC-0024 - Divergências", "Esperado", 1.0 * (2), "Calculado", 1.0 * CALCULATE([Divergências], Atendimentos[ID] = "CC-0024")),
+        ROW("Teste", "27 | Escalonamento - Aplicáveis", "Esperado", 1.0 * (68), "Calculado", 1.0 * CALCULATE([Aplicáveis], Criterios[Chave] = "escalation")),
+        ROW("Teste", "28 | Escalonamento - Desvios", "Esperado", 1.0 * (12), "Calculado", 1.0 * CALCULATE([Desvios], Criterios[Chave] = "escalation"))
+    )
+RETURN
+    ADDCOLUMNS(
+        ChecksCCQI,
+        "Resultado",
+        IF(
+            ISBLANK([Calculado]) || ABS([Calculado] - [Esperado]) > 0.000001,
+            "REVISAR",
+            "OK"
+        )
+    )
+ORDER BY [Resultado] DESC, [Teste] ASC
