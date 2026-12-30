@@ -234,7 +234,7 @@ def project():
 
 
 def package():
-    files = ["CCQI.pbip", "README.md", "conferencia.dax", MODEL+"model.bim",
+    files = ["CCQI.pbip", "README.md", "conferencia.dax", "validar.dax", MODEL+"model.bim",
              MODEL+"definition.pbism", "CCQI.Report/definition.pbir"]
     files += [p.relative_to(ROOT).as_posix() for p in (ROOT/REPORT).rglob("*.json")]
     with ZipFile(ROOT/"CCQI-PowerBI.zip", "w") as archive:

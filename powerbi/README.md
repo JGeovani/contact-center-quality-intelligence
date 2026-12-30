@@ -46,6 +46,12 @@ As medidas usam proporções e preservam notas zero. Sem base aplicável, a taxa
 
 Use `conferencia.dax` na exibição de consulta DAX do Desktop. As 20 medidas estão em `CCQI.SemanticModel/model.bim`. A partir da raiz do repositório, execute `python powerbi/build.py` para regenerar o projeto com os CSVs sintéticos versionados e `python -m pytest tests/test_powerbi.py -q` para testar a referência inicial. O gerador sobrescreve os arquivos de definição e o ZIP. Preserve edições manuais antes de usá-lo.
 
-**Validação.** Os testes verificam a cópia incorporada, as chaves, os controles, a geometria e as referências. Os esquemas da Microsoft validaram os arquivos de definição. A biblioteca Tabular Object Model leu o modelo. A renderização, as consultas M e a execução DAX no Power BI Desktop ainda precisam de validação no Windows.
+**Validação.** Os testes verificam a cópia incorporada, as chaves, os controles, a geometria e as referências. Os esquemas da Microsoft validaram os arquivos de definição. A biblioteca Tabular Object Model leu o modelo. Após a atualização no Power BI Desktop, as duas páginas exibiram os dados e as 28 verificações de [validar.dax](validar.dax) retornaram **OK**.
+
+### Como reproduzir a validação
+
+Abra a exibição de consulta DAX, cole o conteúdo de `validar.dax` e clique em **Executar**. A consulta verifica 20 medidas gerais e oito resultados filtrados (Chat, CC-0024 e escalonamento). Ela compara valores antes do arredondamento de exibição, com tolerância absoluta de 0,000001. Uma célula em branco não equivale a zero.
+
+No caso CC-0024, os resultados foram 85% na leitura principal, 0% na segunda leitura, 75% de concordância e duas divergências. Os filtros foram verificados em DAX. A interação manual com cada seletor da interface ainda não foi confirmada. Dois rótulos do gráfico de desvios apareceram abreviados na resolução observada. Os nomes completos estão na tabela ao lado.
 
 [Documentação do projeto de relatório](https://learn.microsoft.com/pt-br/power-bi/developer/projects/projects-report) · [Documentação do modelo semântico](https://learn.microsoft.com/pt-br/power-bi/developer/projects/projects-dataset)

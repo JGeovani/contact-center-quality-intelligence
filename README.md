@@ -18,7 +18,7 @@ Das 260 avaliações, 185 atingiram a meta e 17 receberam zero por falha crític
 
 [Baixar o projeto para Windows](https://github.com/JGeovani/contact-center-quality-intelligence/raw/main/powerbi/CCQI-PowerBI.zip) · [Ver instruções e resultados de referência](powerbi/README.md)
 
-O projeto PBIP contém 20 medidas DAX e duas páginas. **Visão executiva** acompanha as 260 monitorias. **Desvios e calibração** compara as duas notas dos mesmos 53 atendimentos com segunda leitura e permite investigar o caso CC-0024. Os dados sintéticos estão incorporados. Extraia a pasta inteira, abra `CCQI.pbip` e clique em **Atualizar**. A validação estrutural foi concluída. A abertura no Power BI Desktop ainda não foi testada.
+O projeto PBIP contém 20 medidas DAX e duas páginas. **Visão executiva** acompanha as 260 monitorias. **Desvios e calibração** compara as duas notas dos mesmos 53 atendimentos com segunda leitura e permite investigar o caso CC-0024. Os dados sintéticos estão incorporados. Extraia a pasta inteira, abra `CCQI.pbip` e clique em **Atualizar**. As duas páginas foram abertas com dados no Power BI Desktop. A [consulta de validação](powerbi/validar.dax) retornou **28 de 28 verificações com resultado OK** na base sintética inicial.
 
 ## Calibração · Como o mesmo atendimento recebeu 85% e 0%?
 
