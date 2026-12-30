@@ -56,4 +56,4 @@ def calibration_summary(ratings, ids):
         p={r.criterion:(None if pd.isna(r.value_primary) else r.value_primary) for r in g.itertuples()}
         c={r.criterion:(None if pd.isna(r.value_calibration) else r.value_calibration) for r in g.itertuples()}
         out.append({"id":ident,**agreement(p,c)})
-    return pd.DataFrame(out,columns=["id","n","agreement","kappa","na_disagreement"])
+    return pd.DataFrame(out,columns=["id","n","agreement","kappa","na_disagreement","matches"])

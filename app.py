@@ -240,11 +240,17 @@ elif page=="Monitoria":
 elif page=="Calibração":
     heading("Calibração de avaliações","Compare duas leituras independentes da mesma interação, sem duplicar a nota de produção.")
     summary=calibration_summary(ratings,ids)
-    cols=st.columns(3)
+    comparable = int(summary.n.sum())
+    matches = int(summary.matches.sum())
+    by_item = f"{100 * matches / comparable:.2f}%".replace(".", ",") if comparable else "—"
+    cols=st.columns(4)
     cols[0].metric("Interações calibradas",len(summary))
-    cols[1].metric("Concordância média",pct(None if summary.empty else summary.agreement.mean()))
-    cols[2].metric("Kappa médio", "—" if summary.empty or summary.kappa.dropna().empty else f"{summary.kappa.mean():.2f}")
-    st.caption("Concordância exata e Kappa de Cohen calculados por interação em itens aplicáveis nas duas leituras. Kappa indefinido é omitido; divergências de N/A são sinalizadas.")
+    cols[1].metric("Concordância por item",by_item)
+    cols[2].metric("Média por atendimento",pct(None if summary.agreement.dropna().empty else summary.agreement.mean()))
+    cols[3].metric("Kappa médio", "—" if summary.empty or summary.kappa.dropna().empty else f"{summary.kappa.mean():.2f}")
+    if comparable:
+        st.caption(f"{matches} de {comparable} itens comparáveis tiveram a mesma avaliação. Divergências: {comparable - matches}.")
+    st.caption("A concordância por item segue o Power BI. A média por atendimento dá o mesmo peso a cada par com itens comparáveis. Ambas excluem itens N/A em qualquer leitura. O Kappa médio considera apenas valores definidos.")
     if not filtered_audits.empty:
         calibrated=set(summary.id)
         view_mode=st.radio("Situação da calibração",["Todas","Aguardando segunda leitura","Com segunda leitura"],horizontal=True)
@@ -287,7 +293,7 @@ elif page=="Calibração":
         st.info("É necessário registrar uma monitoria principal no recorte.")
     if not summary.empty:
         st.subheader("Histórico de calibrações")
-        st.dataframe(summary.rename(columns={"id":"Interação","n":"Itens comparáveis","agreement":"Concordância %","kappa":"Kappa","na_disagreement":"N/A divergentes"}),hide_index=True,width="stretch")
+        st.dataframe(summary.rename(columns={"id":"Interação","matches":"Itens concordantes","n":"Itens comparáveis","agreement":"Concordância %","kappa":"Kappa","na_disagreement":"N/A divergentes"}),hide_index=True,width="stretch")
 
 elif page=="Melhoria contínua":
     heading("Melhoria contínua","Priorize não conformidades, registre hipóteses de causa e acompanhe ações.")
@@ -340,7 +346,8 @@ elif page=="Relatórios":
     with cols[1]:csv_download("Exportar interações e score",filtered.drop(columns=["transcript","record","date"]),"ccqi_interacoes.csv","csv-interactions")
     st.subheader("Evidências por critério")
     detail=ratings[(ratings.kind=="primary")&ratings.interaction_id.isin(ids)].copy()
-    if not detail.empty: detail["criterio"]=detail.criterion.map(lambda k:RUBRIC_MAP[k].name);detail["resultado"]=detail.value.map(lambda v:"N/A" if pd.isna(v) else LEVELS[v])
+    detail["criterio"]=detail.criterion.map(lambda k:RUBRIC_MAP[k].name)
+    detail["resultado"]=detail.value.map(lambda v:"N/A" if pd.isna(v) else LEVELS[v])
     evidence_view=detail.reindex(columns=["interaction_id","evaluator","criterio","resultado","evidence"]).rename(columns={
         "interaction_id":"Interação","evaluator":"Avaliador","criterio":"Critério","resultado":"Resultado","evidence":"Evidência"})
     st.dataframe(evidence_view,hide_index=True,width="stretch",height=280)

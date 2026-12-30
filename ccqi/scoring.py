@@ -66,12 +66,13 @@ def agreement(principal: Mapping[str, float | None], second: Mapping[str, float 
     na_diff = sum((principal[c.key] is None) != (second[c.key] is None) for c in RUBRIC)
     n = len(pairs)
     if not n:
-        return {"n": 0, "agreement": None, "kappa": None, "na_disagreement": na_diff}
-    observed = sum(a == b for a,b in pairs) / n
+        return {"n": 0, "matches": 0, "agreement": None, "kappa": None, "na_disagreement": na_diff}
+    matches = sum(a == b for a,b in pairs)
+    observed = matches / n
     vals = (0.0, 0.5, 1.0)
     expected = sum(sum(a == v for a,b in pairs)*sum(b == v for a,b in pairs) for v in vals) / (n*n)
     kappa = (observed - expected) / (1 - expected) if expected < 1 else None
-    return {"n": n, "agreement": round(100*observed,2), "kappa": None if kappa is None else round(kappa,3), "na_disagreement": na_diff}
+    return {"n": n, "matches": matches, "agreement": round(100*observed,2), "kappa": None if kappa is None else round(kappa,3), "na_disagreement": na_diff}
 
 RECOMMENDATIONS = {
     "security":"Revisar a validação de identidade e os limites de compartilhamento; interromper o fluxo se a validação falhar.",

@@ -59,7 +59,16 @@ Use `conferencia.dax` na exibição de consulta DAX do Desktop. As 24 medidas es
 
 ## Validação
 
-A versão inicial apresentou 28 resultados OK no Power BI Desktop. A revisão preserva as 20 medidas originais e acrescenta quatro medidas para saldo, comparação dos pares, texto e cor. Os testes locais verificam dados, referências, disposição e pacote. A aparência final e as consultas da revisão ainda precisam ser confirmadas no Desktop.
+As 36 verificações de `validar.dax` retornaram OK no Power BI Desktop. A conferência visual das duas páginas e dos filtros abaixo usou a base sintética inicial.
+
+| Filtro | Resultado observado |
+| --- | --- |
+| E-mail | 45 monitorias em 67 interações, QA de 93,77% (+3,77 p.p. frente à meta) |
+| Chat | 97 monitorias em 132 interações, QA de 86,09% (−3,91 p.p.) |
+| CC-0024 | 85% na primeira leitura e 0% na segunda (−85 p.p.). Houve divergência em segurança e escalonamento, com concordância de 6 em 8 itens (75%). |
+
+Para repetir a validação, restaure os filtros entre os cenários.
+
 
 1. Abra a exibição de consulta DAX e execute [validar.dax](validar.dax) por inteiro. O resultado esperado é de 36 linhas com OK. As oito últimas verificações cobrem as mudanças. Os valores são comparados com tolerância absoluta de 0,000001. Um campo em branco não equivale a zero.
 2. Sem filtros, confira **2,17 p.p. abaixo**. Filtre E-mail e confira **3,77 p.p. acima**. Para Chat, confira **3,91 p.p. abaixo**. Limpe a seleção.

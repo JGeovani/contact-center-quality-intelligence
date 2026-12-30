@@ -18,7 +18,9 @@ Das 260 avaliações, 185 atingiram a meta e 17 receberam zero por falha crític
 
 [Baixar o projeto para Windows](https://github.com/JGeovani/contact-center-quality-intelligence/raw/main/powerbi/CCQI-PowerBI.zip) · [Ver instruções e resultados de referência](powerbi/README.md)
 
-O projeto PBIP contém 24 medidas DAX e duas páginas. **Visão executiva** acompanha as 260 monitorias. **Desvios e calibração** compara as duas notas dos mesmos 53 atendimentos com segunda leitura e permite investigar o caso CC-0024. Os dados sintéticos estão incorporados. Extraia a pasta inteira, abra `CCQI.pbip` e clique em **Atualizar**. A primeira versão passou nas 28 verificações DAX no Desktop. A revisão visual mantém as medidas originais e acrescenta o saldo frente à meta e a diferença entre as duas leituras. A [consulta atual](powerbi/validar.dax) contém 36 verificações e aguarda execução no Desktop.
+O projeto PBIP contém 24 medidas DAX e duas páginas. **Visão executiva** acompanha as 260 monitorias. **Desvios e calibração** compara as duas notas dos mesmos 53 atendimentos com segunda leitura e permite investigar o caso CC-0024. Os dados sintéticos estão incorporados. Extraia a pasta inteira, abra `CCQI.pbip` e clique em **Atualizar**. As 36 verificações da [consulta DAX](powerbi/validar.dax) retornaram OK no Desktop. Os filtros de E-mail, Chat e CC-0024 também foram conferidos. Veja os resultados no [roteiro de validação](powerbi/README.md#validação).
+
+Na base inicial, as duas leituras coincidem em 354 dos 388 itens comparáveis (91,24%). No Streamlit, **Concordância por item** usa essa mesma conta. **Média por atendimento** calcula a média dos percentuais dos pares, com peso igual para cada atendimento. O Power BI usa uma base fixa e não acompanha alterações da sessão do Streamlit.
 
 ## Calibração · Como o mesmo atendimento recebeu 85% e 0%?
 
