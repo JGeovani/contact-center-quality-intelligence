@@ -19,7 +19,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#112F46'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -56,7 +56,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Dados sintéticos   /   Selecione CC-0024 para investigar as divergências   /   Concordância por item aplicável",
+                    "value": "Novembro de 2026    /    Dados sintéticos    /    Filtre CC-0024 para comparar as duas leituras",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#9FE4DD",
@@ -75,7 +75,7 @@
     "x": 0,
     "y": 0,
     "width": 1280,
-    "height": 78,
+    "height": 74,
     "z": 0,
     "tabOrder": 0
   }

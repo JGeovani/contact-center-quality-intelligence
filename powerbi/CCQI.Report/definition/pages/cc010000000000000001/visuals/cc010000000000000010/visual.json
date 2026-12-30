@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "cc010000000000000010",
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "card",
     "visualContainerObjects": {
       "background": [
         {
@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'QA diário e meta'"
+                  "Value": "'Interações'"
                 }
               }
             },
@@ -57,7 +57,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#112F46'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -83,25 +83,7 @@
     },
     "query": {
       "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "Data"
-                }
-              },
-              "queryRef": "Atendimentos.Data",
-              "nativeQueryRef": "Data"
-            }
-          ]
-        },
-        "Y": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -111,53 +93,68 @@
                       "Entity": "Atendimentos"
                     }
                   },
-                  "Property": "QA médio"
+                  "Property": "Interações"
                 }
               },
-              "queryRef": "Atendimentos.QA médio",
-              "nativeQueryRef": "QA médio"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "Meta QA"
-                }
-              },
-              "queryRef": "Atendimentos.Meta QA",
-              "nativeQueryRef": "Meta QA"
+              "queryRef": "Atendimentos.Interações",
+              "nativeQueryRef": "Interações"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Atendimentos"
+      }
+    },
+    "objects": {
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#102F45'"
+                    }
                   }
-                },
-                "Property": "Data"
+                }
               }
             },
-            "direction": "Ascending"
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "23D"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
           }
-        ]
-      }
+        }
+      ]
     }
   },
   "position": {
-    "x": 20,
-    "y": 300,
-    "width": 760,
-    "height": 263,
+    "x": 1068,
+    "y": 174,
+    "width": 192,
+    "height": 100,
     "z": 9000,
     "tabOrder": 9000
   }

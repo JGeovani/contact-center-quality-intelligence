@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Concordância'"
+                  "Value": "'2ª menos 1ª (p.p.)'"
                 }
               }
             },
@@ -57,7 +57,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#112F46'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -90,14 +90,14 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Itens"
+                      "Entity": "Atendimentos"
                     }
                   },
-                  "Property": "Concordância"
+                  "Property": "Diferença dos pares"
                 }
               },
-              "queryRef": "Itens.Concordância",
-              "nativeQueryRef": "Concordância"
+              "queryRef": "Atendimentos.Diferença dos pares",
+              "nativeQueryRef": "Diferença dos pares"
             }
           ]
         }
@@ -125,7 +125,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#007B79'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -134,7 +134,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "25D"
+                  "Value": "23D"
                 }
               }
             },
@@ -151,10 +151,10 @@
     }
   },
   "position": {
-    "x": 770,
-    "y": 184,
-    "width": 240,
-    "height": 101,
+    "x": 615,
+    "y": 174,
+    "width": 231,
+    "height": 100,
     "z": 7000,
     "tabOrder": 7000
   }

@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Falhas críticas'"
+                  "Value": "'Monitorias'"
                 }
               }
             },
@@ -57,7 +57,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#112F46'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -93,11 +93,11 @@
                       "Entity": "Atendimentos"
                     }
                   },
-                  "Property": "Falhas críticas"
+                  "Property": "Monitorias"
                 }
               },
-              "queryRef": "Atendimentos.Falhas críticas",
-              "nativeQueryRef": "Falhas críticas"
+              "queryRef": "Atendimentos.Monitorias",
+              "nativeQueryRef": "Monitorias"
             }
           ]
         }
@@ -125,7 +125,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#AB4A1B'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -134,7 +134,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "25D"
+                  "Value": "23D"
                 }
               }
             },
@@ -151,10 +151,10 @@
     }
   },
   "position": {
-    "x": 1020,
-    "y": 184,
-    "width": 240,
-    "height": 101,
+    "x": 864,
+    "y": 174,
+    "width": 192,
+    "height": 100,
     "z": 8000,
     "tabOrder": 8000
   }

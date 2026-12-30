@@ -153,6 +153,25 @@
             "name": "QA da segunda leitura",
             "expression": "DIVIDE(AVERAGE(Atendimentos[SegundaNota]), 100)",
             "formatString": "0.00%"
+          },
+          {
+            "name": "Saldo QA",
+            "expression": "IF([Monitorias] > 0, ROUND(100 * ([QA médio] - [Meta QA]), 2))",
+            "formatString": "+0.00;-0.00;0.00"
+          },
+          {
+            "name": "Diferença dos pares",
+            "expression": "IF([Calibrações] > 0, ROUND(100 * ([QA da segunda leitura] - [QA dos pares]), 2))",
+            "formatString": "+0.00;-0.00;0.00"
+          },
+          {
+            "name": "Posição da meta",
+            "expression": "VAR Saldo = [Saldo QA] RETURN SWITCH(TRUE(), ISBLANK(Saldo), \"Sem base\", Saldo = 0, \"Na meta\", FORMAT(ABS(Saldo), \"0.00\", \"pt-BR\") & IF(Saldo < 0, \" p.p. abaixo\", \" p.p. acima\"))"
+          },
+          {
+            "name": "Cor da meta",
+            "isHidden": true,
+            "expression": "SWITCH(TRUE(), ISBLANK([Saldo QA]), \"#38556A\", [Saldo QA] < 0, \"#A23D18\", \"#006A60\")"
           }
         ],
         "partitions": [
@@ -285,6 +304,12 @@
             "dataType": "string",
             "sourceColumn": "Crítico",
             "summarizeBy": "none"
+          },
+          {
+            "name": "Rótulo",
+            "dataType": "string",
+            "sourceColumn": "Rótulo",
+            "summarizeBy": "none"
           }
         ],
         "measures": [],
@@ -296,10 +321,10 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Binario = Binary.FromText(\"W1sic2VjdXJpdHkiLCJTZWd1cmFuw6dhIGUgcHJpdmFjaWRhZGUiLCJTaW0iXSxbInNvcCIsIlByb2NlZGltZW50byBlIHNvbHXDp8OjbyIsIlNpbSJdLFsidW5kZXJzdGFuZGluZyIsIkNvbXByZWVuc8OjbyBkYSBkZW1hbmRhIiwiTsOjbyJdLFsiYWNjdXJhY3kiLCJQcmVjaXPDo28gZGEgaW5mb3JtYcOnw6NvIiwiTsOjbyJdLFsiZW1wYXRoeSIsIkNvbXVuaWNhw6fDo28gZSBlbXBhdGlhIiwiTsOjbyJdLFsiZG9jdW1lbnRhdGlvbiIsIlJlZ2lzdHJvIGUgZXZpZMOqbmNpYXMiLCJOw6NvIl0sWyJjbG9zdXJlIiwiRW5jZXJyYW1lbnRvIGUgcHLDs3hpbW9zIHBhc3NvcyIsIk7Do28iXSxbImVzY2FsYXRpb24iLCJFc2NhbG9uYW1lbnRvIGFkZXF1YWRvIiwiTsOjbyJdXQ==\", BinaryEncoding.Base64),",
+                "    Binario = Binary.FromText(\"W1sic2VjdXJpdHkiLCJTZWd1cmFuw6dhIGUgcHJpdmFjaWRhZGUiLCJTaW0iLCJTZWd1cmFuw6dhIl0sWyJzb3AiLCJQcm9jZWRpbWVudG8gZSBzb2x1w6fDo28iLCJTaW0iLCJQcm9jZWRpbWVudG8iXSxbInVuZGVyc3RhbmRpbmciLCJDb21wcmVlbnPDo28gZGEgZGVtYW5kYSIsIk7Do28iLCJDb21wcmVlbnPDo28iXSxbImFjY3VyYWN5IiwiUHJlY2lzw6NvIGRhIGluZm9ybWHDp8OjbyIsIk7Do28iLCJQcmVjaXPDo28iXSxbImVtcGF0aHkiLCJDb211bmljYcOnw6NvIGUgZW1wYXRpYSIsIk7Do28iLCJDb211bmljYcOnw6NvIl0sWyJkb2N1bWVudGF0aW9uIiwiUmVnaXN0cm8gZSBldmlkw6puY2lhcyIsIk7Do28iLCJSZWdpc3RybyJdLFsiY2xvc3VyZSIsIkVuY2VycmFtZW50byBlIHByw7N4aW1vcyBwYXNzb3MiLCJOw6NvIiwiRW5jZXJyYW1lbnRvIl0sWyJlc2NhbGF0aW9uIiwiRXNjYWxvbmFtZW50byBhZGVxdWFkbyIsIk7Do28iLCJFc2NhbG9uYW1lbnRvIl1d\", BinaryEncoding.Base64),",
                 "    Linhas = Json.Document(Binario),",
-                "    Dados = Table.FromRows(Linhas, {\"Chave\", \"Critério\", \"Crítico\"}),",
-                "    Tipos = Table.TransformColumnTypes(Dados, {{\"Chave\", type text}, {\"Critério\", type text}, {\"Crítico\", type text}}, \"en-US\")",
+                "    Dados = Table.FromRows(Linhas, {\"Chave\", \"Critério\", \"Crítico\", \"Rótulo\"}),",
+                "    Tipos = Table.TransformColumnTypes(Dados, {{\"Chave\", type text}, {\"Critério\", type text}, {\"Crítico\", type text}, {\"Rótulo\", type text}}, \"en-US\")",
                 "in",
                 "    Tipos"
               ]

@@ -32,6 +32,11 @@ def read(name):
         return list(csv.DictReader(f))
 
 
+SHORT = {"security": "Segurança", "sop": "Procedimento", "understanding": "Compreensão",
+         "accuracy": "Precisão", "empathy": "Comunicação", "documentation": "Registro",
+         "closure": "Encerramento", "escalation": "Escalonamento"}
+
+
 def source():
     audits = read("audits")
     primary = {r["interaction_id"]: r for r in audits if r["kind"] == "primary"}
@@ -54,7 +59,7 @@ def source():
                 w = rating[b["id"], c.key] if b else None
                 details.append([ident, c.key, v, w, int(v < 1) if v is not None else None,
                                 int(v == w) if v is not None and w is not None else None])
-    return calls, details, [[c.key, c.name, "Sim" if c.critical else "Não"] for c in RUBRIC]
+    return calls, details, [[c.key, c.name, "Sim" if c.critical else "Não", SHORT[c.key]] for c in RUBRIC]
 
 
 def measure(name, expr, fmt=NUM):
@@ -105,6 +110,18 @@ def model():
         measure("Calibrações", "COALESCE(COUNT(Atendimentos[SegundaNota]), 0)"),
         measure("QA dos pares", "DIVIDE(AVERAGEX(FILTER(Atendimentos, NOT ISBLANK(Atendimentos[SegundaNota])), Atendimentos[Nota]), 100)", PERCENT),
         measure("QA da segunda leitura", "DIVIDE(AVERAGE(Atendimentos[SegundaNota]), 100)", PERCENT)])
+    main["measures"].extend([
+        measure("Saldo QA", "IF([Monitorias] > 0, ROUND(100 * ([QA médio] - [Meta QA]), 2))",
+                "+0.00;-0.00;0.00"),
+        measure("Diferença dos pares", "IF([Calibrações] > 0, ROUND(100 * ([QA da segunda leitura] - [QA dos pares]), 2))",
+                "+0.00;-0.00;0.00"),
+        dict(name="Posição da meta", expression=(
+            'VAR Saldo = [Saldo QA] RETURN SWITCH(TRUE(), ISBLANK(Saldo), "Sem base", '
+            'Saldo = 0, "Na meta", FORMAT(ABS(Saldo), "0.00", "pt-BR") & '
+            'IF(Saldo < 0, " p.p. abaixo", " p.p. acima"))')),
+        dict(name="Cor da meta", isHidden=True, expression=(
+            'SWITCH(TRUE(), ISBLANK([Saldo QA]), "#38556A", [Saldo QA] < 0, "#A23D18", "#006A60")'))
+    ])
     items = table("Itens", [("Atendimento", "s"), ("Chave", "s"), ("Principal", "f"),
                             ("Segunda", "f"), ("Desvio", "i"), ("Acordo", "i")], details, [
         measure("Aplicáveis", "COUNT(Itens[Principal])"),
@@ -113,7 +130,7 @@ def model():
         measure("Comparáveis", "COUNT(Itens[Acordo])"),
         measure("Concordância", "AVERAGE(Itens[Acordo])", PERCENT),
         measure("Divergências", "IF([Comparáveis] > 0, [Comparáveis] - SUM(Itens[Acordo]))")])
-    dim = table("Criterios", [("Chave", "s"), ("Critério", "s"), ("Crítico", "s")], criteria, [])
+    dim = table("Criterios", [("Chave", "s"), ("Critério", "s"), ("Crítico", "s"), ("Rótulo", "s")], criteria, [])
     relations = [dict(name=str(uuid.uuid5(uuid.NAMESPACE_URL, "ccqi/" + col)), fromTable="Itens",
                       fromColumn=col, toTable=dest, toColumn=key, crossFilteringBehavior="oneDirection")
                  for col, dest, key in [("Atendimento", "Atendimentos", "ID"), ("Chave", "Criterios", "Chave")]]
@@ -149,8 +166,9 @@ def project():
     write("CCQI.Report/definition.pbir", dict(version="4.0", datasetReference={
         "byPath": {"path": "../CCQI.SemanticModel"}}), "item/report/definitionProperties/2.0.0")
     write(REPORT+"version.json", dict(version="2.0.0"), DEF+"versionMetadata/1.0.0")
-    write(REPORT+"report.json", dict(themeCollection={"baseTheme": {
-        "name": "CY24SU06", "reportVersionAtImport": "5.55", "type": "SharedResources"}}), DEF+"report/2.1.0")
+    write(REPORT+"report.json", dict(settings={"locale": "pt-BR"}, themeCollection={"baseTheme": {
+        "name": "CY24SU06", "reportVersionAtImport": {"visual": "2.1.0", "page": "2.0.0", "report": "3.3.0"},
+        "type": "SharedResources"}}), DEF+"report/3.3.0")
     pages = ["cc010000000000000001", "cc020000000000000002"]
     write(REPORT+"pages/pages.json", dict(pageOrder=pages, activePageName=pages[0]), DEF+"pagesMetadata/1.0.0")
     db = json.loads((ROOT/MODEL/"model.bim").read_text(encoding="utf-8"))
@@ -162,7 +180,7 @@ def project():
         obj = {"Expression": {"SourceRef": {"Entity": table_name}}, "Property": field}
         return dict(field={kind: obj}, queryRef=f"{table_name}.{field}", nativeQueryRef=field)
 
-    navy, teal = "#112F46", "#007B79"
+    navy, teal = "#102F45", "#006E69"
     for number, page in enumerate(pages):
         directory = REPORT + "pages/" + page + "/"
         title = ["Visão executiva", "Desvios e calibração"][number]
@@ -171,7 +189,7 @@ def project():
             transparency=literal(0))}), DEF+"page/2.0.0")
         sequence = []
 
-        def visual(kind, bounds, caption, roles=None, sort=None, accent=teal):
+        def visual(kind, bounds, caption, roles=None, sort=None, accent=teal, font=24):
             idx = len(sequence)
             name = f"cc{number+1:02d}{idx+1:016d}"
             sequence.append(name)
@@ -196,41 +214,83 @@ def project():
                     obj["objects"] = {"data": props(mode=literal("Dropdown")),
                                       "header": props(show=literal(False))}
                 elif kind == "card":
+                    ink = color(accent)
+                    if roles["Values"][0] == "Posição da meta":
+                        ink = {"solid": {"color": {"expr": projection("Cor da meta")["field"]}}}
+                        config["background"] = props(show=literal(True), color=color("#F8FAFC"), transparency=literal(0))
                     obj["objects"] = {"categoryLabels": props(show=literal(False)),
-                                      "labels": props(color=color(accent), fontSize=literal(25),
+                                      "labels": props(color=ink, fontSize=literal(font),
                                                       labelDisplayUnits=literal(1))}
-                elif kind in ("barChart", "clusteredBarChart"):
-                    obj["objects"] = {"dataPoint": props(defaultColor=color(accent)),
-                                      "labels": props(show=literal(True), labelDisplayUnits=literal(1))}
+                elif kind == "tableEx":
+                    obj["objects"] = {
+                        "grid": props(rowPadding=literal(6 if number else 5), gridVertical=literal(False),
+                                      gridHorizontal=literal(True), gridHorizontalColor=color("#D9E5EB")),
+                        "columnHeaders": props(fontColor=color(white), backColor=color(navy),
+                                               fontSize=literal(10 if number else 11), wordWrap=literal(True)),
+                        "values": props(fontSize=literal(10 if number else 11), fontColorPrimary=color(navy),
+                                        backColorPrimary=color(white), backColorSecondary=color("#F1F7F8")),
+                        "total": props(totals=literal(True), fontColor=color(navy),
+                                       backColor=color("#D7EDEA"), fontSize=literal(11))}
+                elif kind in ("lineChart", "clusteredBarChart"):
+                    obj["objects"] = {
+                        "categoryAxis": props(showAxisTitle=literal(False), labelColor=color(navy), fontSize=literal(10)),
+                        "valueAxis": props(showAxisTitle=literal(False), labelColor=color("#435D70"),
+                                           start=literal(0), **({"end": literal(1)} if not number else {}))}
+                    if kind == "lineChart":
+                        obj["objects"]["dataPoint"] = [
+                            {"selector": {"metadata": projection(field)["queryRef"]},
+                             "properties": {"fill": color(ink)}}
+                            for field, ink in [("QA médio", teal), ("Meta QA", "#AF501C")]]
+                    else:
+                        obj["objects"].update(dataPoint=props(defaultColor=color(accent)),
+                                              labels=props(show=literal(True), labelDisplayUnits=literal(1),
+                                                           fontSize=literal(10)))
             write(directory+"visuals/"+name+"/visual.json", dict(name=name, visual=obj,
                 position=dict(x=x, y=y, width=width, height=height, z=idx*1000, tabOrder=idx*1000)),
                 DEF+"visualContainer/2.1.0")
 
         white = "#FFFFFF"
-        subtitle = ["Novembro de 2026   /   Dados sintéticos   /   Meta de QA de 90%   /   Apenas avaliações principais",
-                    "Dados sintéticos   /   Selecione CC-0024 para investigar as divergências   /   Concordância por item aplicável"][number]
-        visual("textbox", (0, 0, 1280, 78), "CCQI    /    " + title)
+        subtitle = ["Novembro de 2026    /    Dados sintéticos    /    Meta de qualidade de 90%    /    Notas principais",
+                    "Novembro de 2026    /    Dados sintéticos    /    Filtre CC-0024 para comparar as duas leituras"][number]
+        visual("textbox", (0, 0, 1280, 74), "CCQI    /    " + title)
         for i, col in enumerate(["Canal", "Equipe", "Data" if not number else "ID"]):
-            visual("slicer", (20+i*418, 90, 404, 80), col if col != "ID" else "Atendimento", {"Values": [col]})
-        metrics = [["Interações", "Monitorias", "QA médio", "Cobertura", "Falhas críticas"],
-                   ["Calibrações", "QA dos pares", "QA da segunda leitura", "Concordância", "Divergências"]][number]
-        for i, metric in enumerate(metrics):
-            caption = {"QA dos pares": "QA principal dos pares", "QA da segunda leitura": "QA da segunda leitura"}.get(metric, metric)
-            visual("card", (20+i*250, 184, 240, 101), caption, {"Values": [metric]},
-                   accent="#AB4A1B" if i == 4 else teal)
+            visual("slicer", (20+i*418, 86, 404, 75), col if col != "ID" else "Atendimento", {"Values": [col]})
+
+        def card(x, w, name, caption, ink=navy, size=23):
+            visual("card", (x, 174, w, 100), caption, {"Values": [name]}, accent=ink, font=size)
+
+        rust = "#A23D18"
         if not number:
-            visual("lineChart", (20, 300, 760, 263), "QA diário e meta",
+            card(20, 183, "QA médio", "QA médio", teal, 26)
+            card(215, 235, "Posição da meta", "Meta de 90%", navy, 16)
+            card(462, 186, "Falhas críticas", "Falhas críticas", rust)
+            card(660, 192, "Cobertura", "Cobertura", teal)
+            card(864, 192, "Monitorias", "Monitorias")
+            card(1068, 192, "Interações", "Interações")
+            visual("lineChart", (20, 287, 756, 270), "Evolução diária do QA",
                    {"Category": ["Data"], "Y": ["QA médio", "Meta QA"]}, ("Data", "Ascending"))
-            visual("clusteredBarChart", (794, 300, 466, 263), "Qualidade por canal",
+            visual("clusteredBarChart", (790, 287, 470, 270), "QA por canal  /  Meta de 90%",
                    {"Category": ["Canal"], "Y": ["QA médio"]}, ("QA médio", "Descending"))
-            visual("tableEx", (20, 578, 1240, 202), "Desempenho por equipe",
-                   {"Values": ["Equipe", "Interações", "Monitorias", "QA médio", "Aprovação",
-                               "Falhas críticas", "CSAT", "FCR", "SLA", "TMA em min"]})
+            visual("tableEx", (20, 570, 1240, 214), "Desempenho por equipe  /  Saldo QA em pontos percentuais frente à meta",
+                   {"Values": ["Equipe", "Interações", "Monitorias", "Cobertura", "QA médio", "Saldo QA",
+                               "Aprovação", "Falhas críticas", "CSAT", "FCR", "SLA", "TMA em min"]},
+                   ("QA médio", "Ascending"))
         else:
-            visual("clusteredBarChart", (20, 300, 605, 475), "Desvios na avaliação principal",
-                   {"Category": ["Critério"], "Y": ["Desvios"]}, ("Desvios", "Descending"))
-            visual("tableEx", (640, 300, 620, 475), "Incidência e divergências entre avaliadores",
-                   {"Values": ["Critério", "Aplicáveis", "Taxa de desvio", "Comparáveis", "Divergências"]})
+            card(20, 166, "Calibrações", "Pares avaliados")
+            card(198, 192, "QA dos pares", "QA principal", teal)
+            card(402, 201, "QA da segunda leitura", "QA da 2ª leitura", teal)
+            card(615, 231, "Diferença dos pares", "2ª menos 1ª (p.p.)")
+            card(858, 193, "Concordância", "Concordância", teal)
+            card(1063, 197, "Divergências", "Divergências", rust)
+            visual("clusteredBarChart", (20, 287, 500, 497), "Desvios por critério na avaliação principal",
+                   {"Category": ["Rótulo"], "Y": ["Desvios"]}, ("Desvios", "Descending"))
+            for i, (field, label) in enumerate([("Desvios", "Desvios principais"),
+                                              ("Aplicáveis", "Itens aplicáveis"),
+                                              ("Comparáveis", "Itens comparáveis")]):
+                visual("card", (534+i*246, 287, 234, 90), label, {"Values": [field]}, accent=navy, font=20)
+            visual("tableEx", (534, 390, 726, 394), "Taxa de desvio e divergências por critério",
+                   {"Values": ["Critério", "Aplicáveis", "Taxa de desvio", "Comparáveis", "Divergências"]},
+                   ("Divergências", "Descending"))
 
 
 def package():

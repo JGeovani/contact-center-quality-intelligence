@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "cc010000000000000012",
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "clusteredBarChart",
     "visualContainerObjects": {
       "background": [
         {
@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Desempenho por equipe'"
+                  "Value": "'QA por canal  /  Meta de 90%'"
                 }
               }
             },
@@ -57,7 +57,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#112F46'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -83,7 +83,7 @@
     },
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
           "projections": [
             {
               "field": {
@@ -93,40 +93,16 @@
                       "Entity": "Atendimentos"
                     }
                   },
-                  "Property": "Equipe"
+                  "Property": "Canal"
                 }
               },
-              "queryRef": "Atendimentos.Equipe",
-              "nativeQueryRef": "Equipe"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "Interações"
-                }
-              },
-              "queryRef": "Atendimentos.Interações",
-              "nativeQueryRef": "Interações"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "Monitorias"
-                }
-              },
-              "queryRef": "Atendimentos.Monitorias",
-              "nativeQueryRef": "Monitorias"
-            },
+              "queryRef": "Atendimentos.Canal",
+              "nativeQueryRef": "Canal"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
             {
               "field": {
                 "Measure": {
@@ -140,101 +116,149 @@
               },
               "queryRef": "Atendimentos.QA médio",
               "nativeQueryRef": "QA médio"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "Aprovação"
-                }
-              },
-              "queryRef": "Atendimentos.Aprovação",
-              "nativeQueryRef": "Aprovação"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "Falhas críticas"
-                }
-              },
-              "queryRef": "Atendimentos.Falhas críticas",
-              "nativeQueryRef": "Falhas críticas"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "CSAT"
-                }
-              },
-              "queryRef": "Atendimentos.CSAT",
-              "nativeQueryRef": "CSAT"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "FCR"
-                }
-              },
-              "queryRef": "Atendimentos.FCR",
-              "nativeQueryRef": "FCR"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "SLA"
-                }
-              },
-              "queryRef": "Atendimentos.SLA",
-              "nativeQueryRef": "SLA"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Atendimentos"
-                    }
-                  },
-                  "Property": "TMA em min"
-                }
-              },
-              "queryRef": "Atendimentos.TMA em min",
-              "nativeQueryRef": "TMA em min"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Atendimentos"
+                  }
+                },
+                "Property": "QA médio"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
+    },
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#102F45'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "labelColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#435D70'"
+                    }
+                  }
+                }
+              }
+            },
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "end": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#006E69'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "position": {
-    "x": 20,
-    "y": 578,
-    "width": 1240,
-    "height": 202,
+    "x": 790,
+    "y": 287,
+    "width": 470,
+    "height": 270,
     "z": 11000,
     "tabOrder": 11000
   }

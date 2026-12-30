@@ -57,7 +57,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#112F46'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -134,9 +134,9 @@
   },
   "position": {
     "x": 20,
-    "y": 90,
+    "y": 86,
     "width": 404,
-    "height": 80,
+    "height": 75,
     "z": 1000,
     "tabOrder": 1000
   }

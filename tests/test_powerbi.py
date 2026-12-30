@@ -79,3 +79,39 @@ def test_powerbi_layout_and_references():
                     kind, spec = next(iter(projection["field"].items()))
                     assert (spec["Expression"]["SourceRef"]["Entity"],kind,spec["Property"]) in fields
         assert len(boxes) >= 11
+
+
+def test_powerbi_labels_and_display():
+    dim = extract("Criterios")
+    assert dim["Rótulo"].is_unique and dim["Rótulo"].str.len().max() <= 14
+    assert dim["Critério"].str.len().max() > 14
+    assert read(REPORT / "report.json")["settings"]["locale"] == "pt-BR"
+    visuals = [read(p)["visual"] for p in REPORT.glob("pages/*/visuals/*/visual.json")]
+    def names(v):
+        return [p["nativeQueryRef"] for role in v.get("query", {}).get("queryState", {}).values()
+                for p in role["projections"]]
+    assert any(v["visualType"] == "clusteredBarChart" and "Rótulo" in names(v) for v in visuals)
+    assert any(v["visualType"] == "tableEx" and "Critério" in names(v) for v in visuals)
+    cards = {names(v)[0] for v in visuals if v["visualType"] == "card"}
+    assert {"Posição da meta", "Diferença dos pares", "Aplicáveis", "Comparáveis"} <= cards
+
+
+def test_powerbi_signed_differences():
+    rows = extract("Atendimentos")
+    assert round(rows.Nota.mean() - 90, 2) == -2.17
+    assert round(rows.loc[rows.Canal == "E-mail", "Nota"].mean() - 90, 2) == 3.77
+    assert round(rows.loc[rows.Canal == "Chat", "Nota"].mean() - 90, 2) == -3.91
+    pairs = rows.dropna(subset=["SegundaNota"])
+    assert round((pairs.SegundaNota - pairs.Nota).mean(), 2) == -14.76
+    case = pairs.set_index("ID").loc["CC-0024"]
+    assert case.SegundaNota - case.Nota == -85
+
+
+def test_powerbi_delivery():
+    from zipfile import ZipFile
+    with ZipFile(PROJECT / "CCQI-PowerBI.zip") as z:
+        assert z.testzip() is None
+        assert all(z.read(n) == (PROJECT/n).read_bytes() for n in z.namelist())
+        assert z.read("validar.dax").count(b'ROW("Teste"') == 36
+        assert not any(".pbi/" in n or n.endswith(".abf") for n in z.namelist())
+        assert all(p.relative_to(PROJECT).as_posix() in z.namelist() for p in REPORT.rglob("*.json"))

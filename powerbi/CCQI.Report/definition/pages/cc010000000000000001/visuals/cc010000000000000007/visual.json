@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'QA médio'"
+                  "Value": "'Falhas críticas'"
                 }
               }
             },
@@ -57,7 +57,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#112F46'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -93,11 +93,11 @@
                       "Entity": "Atendimentos"
                     }
                   },
-                  "Property": "QA médio"
+                  "Property": "Falhas críticas"
                 }
               },
-              "queryRef": "Atendimentos.QA médio",
-              "nativeQueryRef": "QA médio"
+              "queryRef": "Atendimentos.Falhas críticas",
+              "nativeQueryRef": "Falhas críticas"
             }
           ]
         }
@@ -125,7 +125,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#007B79'"
+                      "Value": "'#A23D18'"
                     }
                   }
                 }
@@ -134,7 +134,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "25D"
+                  "Value": "23D"
                 }
               }
             },
@@ -151,10 +151,10 @@
     }
   },
   "position": {
-    "x": 520,
-    "y": 184,
-    "width": 240,
-    "height": 101,
+    "x": 462,
+    "y": 174,
+    "width": 186,
+    "height": 100,
     "z": 6000,
     "tabOrder": 6000
   }

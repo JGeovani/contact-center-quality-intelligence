@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Interações'"
+                  "Value": "'QA médio'"
                 }
               }
             },
@@ -57,7 +57,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#112F46'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -93,11 +93,11 @@
                       "Entity": "Atendimentos"
                     }
                   },
-                  "Property": "Interações"
+                  "Property": "QA médio"
                 }
               },
-              "queryRef": "Atendimentos.Interações",
-              "nativeQueryRef": "Interações"
+              "queryRef": "Atendimentos.QA médio",
+              "nativeQueryRef": "QA médio"
             }
           ]
         }
@@ -125,7 +125,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#007B79'"
+                      "Value": "'#006E69'"
                     }
                   }
                 }
@@ -134,7 +134,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "25D"
+                  "Value": "26D"
                 }
               }
             },
@@ -152,9 +152,9 @@
   },
   "position": {
     "x": 20,
-    "y": 184,
-    "width": 240,
-    "height": 101,
+    "y": 174,
+    "width": 183,
+    "height": 100,
     "z": 4000,
     "tabOrder": 4000
   }

@@ -2,12 +2,20 @@
 
 Projeto independente com dados sintéticos de novembro de 2026. O relatório usa a amostra inicial do CCQI. Não recebe alterações feitas em sessões do Streamlit.
 
+## Revisão visual
+
+O cartão de meta informa a direção da diferença com texto e cor. Na tabela, **Saldo QA** é a nota média menos a meta, em pontos percentuais. A tabela começa pela equipe com menor nota. Em **Desvios e calibração**, o gráfico usa rótulos curtos e a tabela mantém os critérios completos. Os cartões distinguem os 1.888 itens aplicáveis nas monitorias dos 388 itens comparáveis entre avaliadores.
+
+A diferença dos pares subtrai a nota principal da segunda leitura nos mesmos atendimentos. O cálculo usa os valores antes do arredondamento. Na amostra inicial, o saldo é de −14,76 p.p., embora a subtração das médias já arredondadas dê −14,77 p.p. Essa diferença não determina qual avaliador acertou.
+
 ## Abrir no Windows
 
-1. Extraia todo o conteúdo de [CCQI-PowerBI.zip](https://github.com/JGeovani/contact-center-quality-intelligence/raw/main/powerbi/CCQI-PowerBI.zip) em uma pasta curta, como `C:\CCQI`. Mantenha `CCQI.pbip`, `CCQI.Report` e `CCQI.SemanticModel` juntos.
+1. Extraia todo o conteúdo de [CCQI-PowerBI.zip](https://github.com/JGeovani/contact-center-quality-intelligence/raw/main/powerbi/CCQI-PowerBI.zip) em uma pasta curta, como `C:\CCQI2`. Mantenha `CCQI.pbip`, `CCQI.Report` e `CCQI.SemanticModel` juntos.
 2. Abra `CCQI.pbip` em uma versão atual do Power BI Desktop compatível com PBIP e PBIR. Se a versão exigir habilitação, procure os formatos de projeto e de relatório nas funcionalidades de visualização das opções e reinicie o Desktop.
 3. Em **Página Inicial**, clique em **Atualizar** para carregar os dados. As consultas M leem uma cópia incorporada. Não há caminho local, fonte externa, credencial ou cache de dados no pacote.
 4. Confira os valores abaixo antes de apresentar. Se desejar um arquivo único, use **Salvar como** no Desktop e escolha PBIX.
+
+O relatório usa a localidade pt-BR e a definição de relatório 3.3.0. Extraia em uma pasta nova para preservar suas edições. Se a sua versão do Desktop não abrir o arquivo, mantenha a [versão anterior testada no Windows](https://github.com/JGeovani/contact-center-quality-intelligence/raw/afc3faf2080e48d5f85e5d4c6175ffed16e05311/powerbi/CCQI-PowerBI.zip).
 
 ## Roteiro de demonstração
 
@@ -23,6 +31,9 @@ No filtro **Atendimento**, escolha **CC-0024**. A nota principal de 85% e a segu
 |---|---:|---|
 | Interações | 360 | Uma linha por atendimento |
 | Monitorias | 260 | Notas principais, inclusive zero |
+| QA médio | 87,83% | 260 notas principais |
+| Saldo QA | −2,17 p.p. | QA médio menos 90% |
+| Diferença dos pares | −14,76 p.p. | 53 pares de notas |
 | Cobertura | 72,22% | 260 de 360 |
 | Aprovação | 71,15% | 185 de 260 |
 | Falhas críticas | 6,54% | 17 de 260 |
@@ -44,14 +55,15 @@ As medidas usam proporções e preservam notas zero. Sem base aplicável, a taxa
 - **Itens** possui 2.080 linhas, uma por combinação de monitoria principal e critério. Desvio inclui conformidade parcial. O acordo fica em branco quando alguma leitura é ausente ou não aplicável.
 - **Criterios** identifica os oito critérios da rubrica. O filtro de critério atua sobre Itens, sem modificar os indicadores gerais da operação.
 
-Use `conferencia.dax` na exibição de consulta DAX do Desktop. As 20 medidas estão em `CCQI.SemanticModel/model.bim`. A partir da raiz do repositório, execute `python powerbi/build.py` para regenerar o projeto com os CSVs sintéticos versionados e `python -m pytest tests/test_powerbi.py -q` para testar a referência inicial. O gerador sobrescreve os arquivos de definição e o ZIP. Preserve edições manuais antes de usá-lo.
+Use `conferencia.dax` na exibição de consulta DAX do Desktop. As 24 medidas estão em `CCQI.SemanticModel/model.bim`. A partir da raiz do repositório, execute `python powerbi/build.py` para regenerar o projeto com os CSVs sintéticos versionados e `python -m pytest tests/test_powerbi.py -q` para testar a referência inicial. O gerador sobrescreve os arquivos de definição e o ZIP. Preserve edições manuais antes de usá-lo.
 
-**Validação.** Os testes verificam a cópia incorporada, as chaves, os controles, a geometria e as referências. Os esquemas da Microsoft validaram os arquivos de definição. A biblioteca Tabular Object Model leu o modelo. Após a atualização no Power BI Desktop, as duas páginas exibiram os dados e as 28 verificações de [validar.dax](validar.dax) retornaram **OK**.
+## Validação
 
-### Como reproduzir a validação
+A versão inicial apresentou 28 resultados OK no Power BI Desktop. A revisão preserva as 20 medidas originais e acrescenta quatro medidas para saldo, comparação dos pares, texto e cor. Os testes locais verificam dados, referências, disposição e pacote. A aparência final e as consultas da revisão ainda precisam ser confirmadas no Desktop.
 
-Abra a exibição de consulta DAX, cole o conteúdo de `validar.dax` e clique em **Executar**. A consulta verifica 20 medidas gerais e oito resultados filtrados (Chat, CC-0024 e escalonamento). Ela compara valores antes do arredondamento de exibição, com tolerância absoluta de 0,000001. Uma célula em branco não equivale a zero.
-
-No caso CC-0024, os resultados foram 85% na leitura principal, 0% na segunda leitura, 75% de concordância e duas divergências. Os filtros foram verificados em DAX. A interação manual com cada seletor da interface ainda não foi confirmada. Dois rótulos do gráfico de desvios apareceram abreviados na resolução observada. Os nomes completos estão na tabela ao lado.
+1. Abra a exibição de consulta DAX e execute [validar.dax](validar.dax) por inteiro. O resultado esperado é de 36 linhas com OK. As oito últimas verificações cobrem as mudanças. Os valores são comparados com tolerância absoluta de 0,000001. Um campo em branco não equivale a zero.
+2. Sem filtros, confira **2,17 p.p. abaixo**. Filtre E-mail e confira **3,77 p.p. acima**. Para Chat, confira **3,91 p.p. abaixo**. Limpe a seleção.
+3. Em Desvios e calibração, filtre CC-0024. Confira 85% na avaliação principal, 0% na segunda, diferença de −85 p.p., concordância de 75% e duas divergências.
+4. Confirme que os oito rótulos aparecem por inteiro e que todas as colunas são legíveis na sua resolução.
 
 [Documentação do projeto de relatório](https://learn.microsoft.com/pt-br/power-bi/developer/projects/projects-report) · [Documentação do modelo semântico](https://learn.microsoft.com/pt-br/power-bi/developer/projects/projects-dataset)

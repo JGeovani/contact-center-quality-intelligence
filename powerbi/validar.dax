@@ -31,7 +31,15 @@ VAR ChecksCCQI =
         ROW("Teste", "25 | CC-0024 - Concordância", "Esperado", 1.0 * (0.75), "Calculado", 1.0 * CALCULATE([Concordância], Atendimentos[ID] = "CC-0024")),
         ROW("Teste", "26 | CC-0024 - Divergências", "Esperado", 1.0 * (2), "Calculado", 1.0 * CALCULATE([Divergências], Atendimentos[ID] = "CC-0024")),
         ROW("Teste", "27 | Escalonamento - Aplicáveis", "Esperado", 1.0 * (68), "Calculado", 1.0 * CALCULATE([Aplicáveis], Criterios[Chave] = "escalation")),
-        ROW("Teste", "28 | Escalonamento - Desvios", "Esperado", 1.0 * (12), "Calculado", 1.0 * CALCULATE([Desvios], Criterios[Chave] = "escalation"))
+        ROW("Teste", "28 | Escalonamento - Desvios", "Esperado", 1.0 * (12), "Calculado", 1.0 * CALCULATE([Desvios], Criterios[Chave] = "escalation")),
+        ROW("Teste", "29 | Saldo de QA", "Esperado", 1.0 * (-2.17), "Calculado", 1.0 * [Saldo QA]),
+        ROW("Teste", "30 | Segunda menos principal", "Esperado", 1.0 * (-14.76), "Calculado", 1.0 * [Diferença dos pares]),
+        ROW("Teste", "31 | E-mail acima da meta", "Esperado", 1.0 * (3.77), "Calculado", 1.0 * CALCULATE([Saldo QA], Atendimentos[Canal] = "E-mail")),
+        ROW("Teste", "32 | Chat abaixo da meta", "Esperado", 1.0 * (-3.91), "Calculado", 1.0 * CALCULATE([Saldo QA], Atendimentos[Canal] = "Chat")),
+        ROW("Teste", "33 | CC-0024 - diferença", "Esperado", 1.0 * (-85), "Calculado", 1.0 * CALCULATE([Diferença dos pares], Atendimentos[ID] = "CC-0024")),
+        ROW("Teste", "34 | Texto do cartão", "Esperado", 1.0 * (1), "Calculado", 1.0 * IF([Posição da meta] = "2,17 p.p. abaixo", 1, 0)),
+        ROW("Teste", "35 | Cor abaixo da meta", "Esperado", 1.0 * (1), "Calculado", 1.0 * IF([Cor da meta] = "#A23D18", 1, 0)),
+        ROW("Teste", "36 | Cor acima da meta", "Esperado", 1.0 * (1), "Calculado", 1.0 * IF(CALCULATE([Cor da meta], Atendimentos[Canal] = "E-mail") = "#006A60", 1, 0))
     )
 RETURN
     ADDCOLUMNS(

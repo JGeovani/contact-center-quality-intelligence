@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'QA principal dos pares'"
+                  "Value": "'QA principal'"
                 }
               }
             },
@@ -57,7 +57,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#112F46'"
+                      "Value": "'#102F45'"
                     }
                   }
                 }
@@ -125,7 +125,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#007B79'"
+                      "Value": "'#006E69'"
                     }
                   }
                 }
@@ -134,7 +134,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "25D"
+                  "Value": "23D"
                 }
               }
             },
@@ -151,10 +151,10 @@
     }
   },
   "position": {
-    "x": 270,
-    "y": 184,
-    "width": 240,
-    "height": 101,
+    "x": 198,
+    "y": 174,
+    "width": 192,
+    "height": 100,
     "z": 5000,
     "tabOrder": 5000
   }
