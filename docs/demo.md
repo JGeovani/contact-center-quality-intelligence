@@ -1,27 +1,51 @@
-# Roteiro de demonstração — 5 a 7 minutos
+# Demonstração em três minutos
 
-## 1. Visão geral (60 segundos)
+Abra o [CCQI](https://contact-center-quality-intelligence.streamlit.app/) em uma sessão nova. Mantenha os filtros iniciais. O roteiro usa os dados sintéticos de novembro de 2026 e dispensa gravações no banco. Os tempos são uma sugestão de ensaio.
 
-Mostre o QA médio, a meta simulada de 90%, as falhas críticas e a cobertura. Explique a diferença entre QA bruto, QA final e métricas de satisfação. Filtre por canal e equipe para localizar uma hipótese de problema.
+## 0:00 a 0:35 · Dimensionar o problema
 
-## 2. Monitoria (90 segundos)
+Em **Visão geral**, aponte o QA e a cobertura.
 
-Gere uma amostra de 12 casos pendentes proporcional por canal. Selecione um caso na fila de monitoria. Leia a interação sintética e o contexto. Classifique os critérios, cite evidências nas não conformidades e registre feedback. Mostre o impacto de um critério crítico na nota. Confira o registro salvo na fila de avaliações.
+> “Simulei uma operação de atendimento por telefone, chat e e-mail. Das 360 interações, 260 passaram por monitoria. A nota média ficou em 87,83%, pouco mais de dois pontos abaixo da meta. Eu começaria pelas 17 avaliações zeradas, porque uma marcação crítica muda toda a nota.”
 
-**Importante:** não marque uma falha crítica apenas para simular o resultado. Use uma interação com evidência compatível ou explique que está fazendo uma demonstração controlada.
+![Visão geral com QA de 87,83% e cobertura de 72,22%](imagens/visao-geral.jpg)
 
-## 3. Calibração (60 segundos)
+## 0:35 a 1:35 · Conferir a evidência
 
-Abra uma interação já calibrada. Compare as classificações por critério. Explique a concordância exata e Kappa de Cohen, a diferença entre divergência e erro, e por que a segunda leitura é excluída do QA operacional.
+Em **Calibração**, pesquise **CC-0024**. Mostre a tabela e abra **Consultar diálogo e registro operacional**. Leia o registro de identidade e o destino do chamado.
 
-## 4. Melhoria contínua (60 segundos)
+> “Um avaliador deu 85% e o outro deu zero. Os dois identificaram uma fala inadequada. A diferença está na segurança e no encaminhamento. O registro mostra que a identidade foi validada antes da consulta e que o histórico acompanhou o chamado. Eu proporia 85% como referência e manteria o feedback sobre a forma de falar com o cliente. As duas avaliações originais continuam disponíveis.”
 
-Na base inicial, abra o exemplo guiado de encerramento antes de alterar as avaliações ou use uma sessão nova. Diferencie o desvio observado da hipótese sobre o roteiro. Revise os cinco porquês e registre o plano 5W2H. Mostre que a ação consta como concluída e a taxa de desvios passou de 16,03% para 17,83%, acima da meta de 12%. Registre uma verificação propondo revisar o perfil dos casos. A diferença não comprova efeito da intervenção simulada.
+![CC-0024 com duas divergências e concordância de 75%](imagens/calibracao.jpg)
 
-## 5. Relatório (30 segundos)
+## 1:35 a 2:10 · Escolher a prioridade
 
-Abra Relatórios e baixe o PDF executivo. Compare a nota de cada canal com a meta. Mostre a diferença entre o critério com mais ocorrências e o de maior taxa. Confira o plano de encerramento no acompanhamento global. Use o CSV de evidências para investigar os casos.
+Em **Melhoria contínua**, compare a lista **Investigar critério** com o Pareto.
 
-## 6. Decisão (30 segundos)
+> “Encerramento aparece 44 vezes. Procedimento aparece 11, mas uma falha nesse critério zera a nota. Eu revisaria primeiro essas marcações com os avaliadores e trataria o encerramento em uma ação separada.”
 
-Apresente um desvio, a evidência que justifica a classificação e a ação recomendada. Indique como verificar o resultado em uma nova amostra. Todos os casos são fictícios.
+![Triagem por criticidade e Pareto por quantidade de desvios](imagens/pareto.jpg)
+
+## 2:10 a 3:00 · Recomendar uma decisão
+
+Em **Estudos de caso**, escolha **5. A ação de encerramento deve ser ampliada?**. Compare as duas quinzenas e mostre **Exportar base deste estudo**.
+
+> “A taxa de desvios subiu de 16,03% para 17,83%. A meta era ficar em até 12%. Eu adiaria a ampliação da ação. Começaria revisando os sete e-mails com desvio na segunda quinzena. A amostra de e-mail ainda é pequena. Para decidir, eu compararia atendimentos de motivos semelhantes em uma nova medição.”
+
+![Seletor dos cinco estudos e exemplo de análise do QA abaixo da meta](imagens/estudos.jpg)
+
+## Se houver tempo para perguntas
+
+**Como você selecionaria atendimentos?** Em **Monitoria**, mantenha 12 casos, **Proporcional por canal** e semente 42. Clique em **Gerar amostra**. A aba **Avaliar interação** permite conferir o diálogo e registrar evidências. A amostra ativa fica na sessão.
+
+![Amostra de 12 entre 100 pendências](imagens/monitoria.jpg)
+
+**Como registrar a decisão?** No [exercício de calibração](calibracao.md), justifique os dois critérios e inclua a orientação ao agente. Exporte o histórico antes de sair. Salvar uma leitura novamente arquiva o consenso vigente.
+
+**Como reproduzir a medição?** Em uma sessão nova, acesse **Melhoria contínua → Criar ou editar → Exemplo guiado · Encerramento**. Clique em **Registrar ação**. Confira a meta de 12% e o mínimo de 30 avaliações aplicáveis por período. Registre sua interpretação e o próximo passo em **Registrar verificação**.
+
+**O que entregar à liderança?** Em **Relatórios**, baixe o PDF e a planilha CSV de evidências. Os filtros delimitam os indicadores e o Pareto. O PDF inclui todos os planos, cada um com seus próprios períodos e filtros. Confira o escopo antes de compartilhar.
+
+![Consolidado gerencial com valores, denominadores e exportação do PDF](imagens/relatorios.jpg)
+
+[Voltar ao projeto](../README.md) · [Consultar a metodologia](metodologia.md)

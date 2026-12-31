@@ -1,11 +1,23 @@
 # Arquitetura e dicionário de dados
 
-## Componentes
+## De onde vêm os resultados?
 
-- **Apresentação — Streamlit e Plotly:** navegação, filtros, formulários, gráficos e exportações.
-- **Domínio — Python:** rubrica ponderada e falha crítica, amostragem, indicadores e calibração.
-- **Repositório — SQLite:** dados sintéticos, avaliação, evidências e planos.
-- **Análise — Pandas:** agregações, Pareto e transformação de registros para relatórios.
+| Ambiente | Fonte e processamento | O que muda ao salvar uma avaliação |
+|---|---|---|
+| [Demonstração](../demo.py) | Streamlit cria uma base SQLite temporária por sessão. | Atualiza o painel e as exportações da sessão. |
+| [Execução local](../app.py) | SQLite persiste no arquivo configurado por `CCQI_DB_PATH`. | Uma nova execução com o mesmo arquivo mantém as edições. |
+| [Estudos de caso](../ccqi/studies.py) | Os textos de [estudos.md](estudos.md) acompanham as tabelas montadas a partir dos CSVs versionados. | A base permanece fixa. |
+| [Power BI](../powerbi/README.md) | O [gerador do projeto](../powerbi/build.py) incorpora os dados ao modelo. | Atualizar no Desktop recarrega a base incorporada. Não há conexão com o SQLite da sessão. |
+
+Na primeira execução, [seed.py](../ccqi/seed.py) gera as interações, avaliações e planos com a semente 42. O cenário inicial tem 18 agentes fictícios em três equipes. A fila de pendentes e os indicadores usam a data da interação.
+
+## Fluxo de uma avaliação
+
+1. A interface em Streamlit apresenta o diálogo sintético e a regra operacional. Plotly exibe as séries diárias e o Pareto.
+2. [scoring.py](../ccqi/scoring.py) calcula a nota. [db.py](../ccqi/db.py) valida o avaliador, as evidências, a aplicabilidade e a existência da leitura principal antes de aceitar uma segunda leitura.
+3. [analytics.py](../ccqi/analytics.py) usa pandas para calcular indicadores, amostras e pares comparáveis. A chave da comparação é o atendimento junto com o critério.
+4. [consensus.py](../ccqi/consensus.py) confere se as leituras e a última decisão ainda correspondem ao formulário. Em uma transação, arquiva a decisão vigente e grava a nova versão.
+5. [improvement.py](../ccqi/improvement.py) acompanha os planos. [executive.py](../ccqi/executive.py) gera o PDF com ReportLab. A interface exporta CSV em UTF-8 com BOM para facilitar a abertura em planilhas.
 
 ## Modelo lógico
 
@@ -14,41 +26,18 @@
 | interactions | id, occurred_at, channel, team, agent, reason, duration_seconds, sla_met, fcr, csat, escalation_needed, transcript, record | Uma interação sintética |
 | audits | id, interaction_id, kind, evaluator, reviewed_at, rubric_version, raw_score, final_score, critical_failure, applicable_weight, feedback | Um principal e um de calibração por interação |
 | ratings | audit_id, criterion, value, evidence | Um resultado por critério da avaliação |
+| consensus | id, interaction_id, recorded, facilitator, snapshot, decisions, final, critical, observation, guidance, followup, current | Histórico por atendimento com no máximo uma decisão vigente |
 | actions | id, criterion, title, hypothesis, measure, owner, due_date, status, created_at | Dados básicos da ação |
 | action_details | action_id, details | JSON com os porquês, evidências, campos complementares do 5W2H, escopo e meta |
 | action_reviews | review_id, action_id, saved_at, snapshot | Registro da configuração e dos resultados no momento da verificação, com nota do analista e horário UTC |
 
-IDs sintéticos servem para rastreabilidade. Avaliação e linhas de critérios são gravadas em transação. O esquema aplica chaves estrangeiras, restrições e unicidade. O sistema não mantém versões históricas das alterações dos scorecards.
+IDs sintéticos servem para rastreabilidade. Avaliação e linhas de critérios são gravadas em transação. O esquema aplica chaves estrangeiras, restrições e unicidade. Editar uma leitura substitui suas notas e evidências e arquiva o consenso vigente. Cada consenso guarda uma cópia das duas leituras usadas na decisão. Esse histórico não cobre todas as edições das avaliações.
 
-## Definição de indicadores
-
-| Indicador | Cálculo | Denominador |
-|---|---|---|
-| QA médio | Média de final_score | Auditorias principais no recorte |
-| Aprovação QA | final_score ≥ 90 / total | Auditorias principais |
-| Falha crítica | critical_failure=1 / total | Auditorias principais |
-| Cobertura | Monitoradas / recebidas | Interações no recorte |
-| CSAT | Respostas de 4 ou 5 / respostas válidas | Respostas não nulas |
-| SLA | sla_met=1 / total | Interações no recorte |
-| FCR | fcr=1 / total | Interações no recorte |
-| AHT | Média duration_seconds / 60 | Interações no recorte |
-| Não conformidade | valor menor que 1 / aplicáveis | Critérios aplicáveis (não N/A) |
-| Concordância | classificações iguais / comparáveis | Itens aplicáveis em ambas as leituras |
-| Kappa | (acordo observado − acordo esperado) / (1 − acordo esperado) | Categorias de itens comparáveis |
-
-Todos os percentuais são expressos entre 0 e 100, exceto Kappa. Na ausência de denominador, o indicador é indefinido, não zero. O dashboard usa data da interação, não data da avaliação, para o filtro.
-
-## Dataset
-
-Gerado por semente 42, com canais Telefone, Chat e E-mail, 18 agentes fictícios em 3 equipes e motivos de atendimento simulados. Período de 1 a 30 de novembro de 2026. Os arquivos CSV exportados são tabela de interações, scorecards principais e de calibração, resultados dos critérios e planos de ação. Não possuem gravações, dados pessoais, procedimentos ou documentos reais.
-
-A amostragem proporcional calcula n × proporção do canal e distribui o restante pela maior parte fracionária. A escolha dentro de cada estrato é aleatória sem reposição, segundo uma semente. Uma amostra pequena pode não conter todos os canais; aumentar o tamanho ou estabelecer mínimo por estrato é evolução futura.
-
-O Pareto conta eventos de não conformidade (incluindo parcial): um contato pode aparecer mais de uma vez. A taxa por critério usa os aplicáveis, enquanto o acumulado do Pareto usa a soma dos desvios. Não são causas comprovadas.
+[Fórmulas, exemplos e metodologia](metodologia.md)
 
 ## Segurança e privacidade
 
-A aplicação roda localmente ou no Streamlit Community Cloud, sem enviar interações para modelos externos. Dados reais não devem ser utilizados no MVP. Produção exigiria controle de acesso, mascaramento/minimização, base legal, retenção e exclusão, logs de auditoria, governança dos critérios, segurança de integrações e validação das métricas.
+O protótipo não oferece autenticação, autorização por função ou trilha imutável. Os nomes de avaliadores e responsáveis são informados na interface. As transcrições de telefone são fictícias. O feedback sugerido usa regras locais. A aplicação roda localmente ou no Streamlit Community Cloud, sem enviar interações para modelos externos. Dados reais não devem ser utilizados no MVP. Produção exigiria controle de acesso, mascaramento/minimização, base legal, retenção e exclusão, logs de auditoria, governança dos critérios, segurança de integrações e validação das métricas.
 
 
 ## Verificação de eficácia
@@ -60,3 +49,49 @@ O sistema compara janelas de igual duração pela data do atendimento. O dia da 
 A variação em pontos percentuais é a taxa posterior menos a anterior. A meta é o limite máximo da taxa posterior, antes do arredondamento. Se uma janela não atingir o mínimo, o resultado fica inconclusivo. Se exceder o intervalo da base com amostra suficiente, o período é indicado como incompleto. Não há imputação de dados nem teste de significância. Verifique lacunas internas e mudanças na composição das amostras.
 
 O relatório de planos é recalculado com a base disponível. Cada verificação salva preserva os números daquele momento e a configuração usada. O histórico não é uma trilha imutável de auditoria. Na demonstração pública ele existe apenas durante a sessão.
+
+## Executar localmente
+
+Use Python 3.11 ou 3.12 com acesso ao repositório de pacotes Python para a instalação inicial. Não há chave de API nem serviço externo obrigatório.
+
+Clone o projeto e entre no diretório.
+
+```bash
+git clone https://github.com/JGeovani/contact-center-quality-intelligence.git
+cd contact-center-quality-intelligence
+```
+
+### Windows (PowerShell)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+### macOS e Linux
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Abra o endereço informado no terminal (normalmente http://localhost:8501). No primeiro acesso, o sistema gera a base SQLite automaticamente em `data/ccqi_v02.sqlite` com 360 interações fictícias de novembro de 2026. Avaliações, evidências e planos de ação persistem localmente entre sessões. Se quiser iniciar uma nova base, defina `CCQI_DB_PATH` apontando para um arquivo SQLite ainda inexistente. Os arquivos CSV de demonstração em `data/` são independentes da base editável e podem ser utilizados no Excel ou Power BI.
+
+Para reproduzir o isolamento da demonstração pública, use `python -m streamlit run demo.py`. Não use dados de clientes.
+
+## Testar
+
+Na raiz do projeto, com o ambiente virtual ativo, execute os dois comandos.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Os [testes](../tests/) cobrem cálculos, banco, interface, estudos, exportações e estrutura do Power BI. A execução do DAX no Desktop é uma [validação separada](../powerbi/README.md#validação).
+
+[Voltar ao projeto](../README.md) · [Próximos incrementos](backlog.md)
