@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from . import improvement as imp
-from .scoring import RUBRIC
+from .scoring import RUBRIC, LEVELS
 
 LABELS = {c.key: c.name for c in RUBRIC}
 EXAMPLE = {
@@ -27,7 +27,48 @@ EXAMPLE = {
 
 
 def pct(value):
-    return "Sem base" if value is None else f"{value:.2f}%".replace(".", ",")
+    return "Sem base" if pd.isna(value) else f"{value:.2f}%".replace(".", ",")
+
+
+def triage(df, filtered, ratings):
+    st.subheader("Prioridades de investigação")
+    ranked = imp.priorities(df)
+    if ranked.empty:
+        st.info("Nenhum desvio registrado nos filtros atuais. Os planos abaixo usam seus próprios recortes.")
+        return df.iloc[0]["key"]
+    st.caption("Primeiro, critérios que zeram a nota. Em cada grupo, maior número de desvios primeiro. "
+               "A taxa usa somente as avaliações em que o critério se aplica.")
+    rows = ranked.set_index("key").to_dict("index")
+    def label(key):
+        item = rows[key]
+        risk = "Crítico" if item["critical"] else "Não crítico"
+        return (f'{risk} · {item["criterion"]} · {item["nonconformities"]} de '
+                f'{item["applicable"]} ({pct(item["rate"])})')
+    selected = st.selectbox("Investigar critério", list(rows), format_func=label)
+    cases = ratings.loc[(ratings.kind == "primary") & (ratings.criterion == selected)
+                        & (ratings.value < 1) & ratings.interaction_id.isin(filtered.id)]
+    evidence = cases.merge(filtered[["id", "channel", "team"]], left_on="interaction_id",
+                           right_on="id", validate="one_to_one")
+    evidence["Resultado"] = evidence.value.map(LEVELS)
+    with st.expander(f"Ver evidências de {len(evidence)} atendimento(s)"):
+        st.dataframe(evidence[["id", "channel", "team", "Resultado", "evidence"]].rename(columns={
+            "id": "Atendimento", "channel": "Canal", "team": "Equipe", "evidence": "Evidência"
+        }), hide_index=True, width="stretch")
+        sid = st.selectbox("Ler evidência completa", evidence.id.tolist())
+        st.text(evidence.loc[evidence.id == sid, "evidence"].iloc[0] or "Sem registro.")
+    st.caption("O critério selecionado é sugerido no novo plano. Confira canal e equipe antes de salvar.")
+    return selected
+
+
+def portfolio(records):
+    reference = st.date_input("Data de referência dos prazos", date.today(), format="DD/MM/YYYY")
+    table = imp.deadlines(records, reference)
+    late = int(table.vencida.sum())
+    closed = int(table.closed.sum())
+    st.caption(f"{len(table) - closed} em aberto ou em andamento · {late} em atraso · {closed} concluída(s). "
+               "A referência recalcula os prazos com a situação atual de cada plano.")
+    st.dataframe(table.drop(columns=["vencida", "closed"]), hide_index=True, width="stretch",
+                 column_config={"Prazo": st.column_config.DateColumn(format="DD/MM/YYYY")})
 
 
 def edit(db, records, interactions, default):
@@ -55,7 +96,10 @@ def edit(db, records, interactions, default):
                for i, k in enumerate(imp.WHY, 1)}
         evidence = st.text_area("Evidências e verificações pendentes", p.get("evidence", ""))
         validation = pick("Situação da causa", "validation",
-                          ["Em investigação", "Validada por evidências", "Refutada"], "Em investigação")
+                          imp.VALIDATIONS, "Em investigação")
+        finding = st.text_area("Teste da hipótese e resultado", p.get("finding", ""),
+                               placeholder="Obrigatório para validar ou refutar. Cite o registro conferido e o resultado.")
+        st.caption("A conclusão é de quem investiga. Uma sequência de porquês, por si só, não confirma a causa.")
         st.markdown("#### 2. Planejar a ação · 5W2H")
         title = line("O que será feito?", "title")
         hypothesis = st.text_area("Por quê? Hipótese de causa a validar", p.get("hypothesis", ""))
@@ -86,7 +130,7 @@ def edit(db, records, interactions, default):
         if st.form_submit_button("Salvar alterações" if isinstance(choice, int) else "Registrar ação", type="primary"):
             try:
                 ident = imp.save_plan(db, dict(criterion=criterion, problem=problem, evidence=evidence,
-                    validation=validation, title=title, hypothesis=hypothesis, owner=owner,
+                    validation=validation, finding=finding, title=title, hypothesis=hypothesis, owner=owner,
                     location=location, due_date=due, method=method, cost=cost, status=status,
                     applied=applied, channel=channel, team=team, days=days, minimum=minimum,
                     target=target, measure=measure, **why), source.get("id"))
@@ -106,7 +150,7 @@ def report(db, interactions, ratings):
 
 def render(db, interactions, ratings, default):
     st.subheader("Análise de causa e plano de ação")
-    st.caption("Os filtros laterais valem para o Pareto. Cada plano usa seu próprio canal, equipe e períodos.")
+    st.caption("Os filtros laterais valem para as prioridades e o Pareto. Cada plano usa seu próprio canal, equipe e períodos.")
     records = imp.plans(db).to_dict("records")
     with st.expander("5 Porquês e plano 5W2H", expanded="focus_plan" not in st.session_state):
         edit(db, records, interactions, default)
@@ -114,6 +158,7 @@ def render(db, interactions, ratings, default):
     if not records:
         st.info("Cadastre uma ação para começar.")
         return
+    portfolio(records)
     lookup = {r["id"]: r for r in records}
     focus = st.session_state.get("focus_plan", records[0]["id"])
     ident = st.selectbox("Plano em acompanhamento", list(lookup), index=list(lookup).index(focus),
@@ -127,6 +172,10 @@ def render(db, interactions, ratings, default):
         return
     st.text(f'{p["validation"]} · {p["hypothesis"]}')
     st.text(p["evidence"])
+    if pd.notna(p["finding"]) and p["finding"]:
+        st.text("Teste e resultado · " + p["finding"])
+    elif p["validation"] != imp.VALIDATIONS[0]:
+        st.warning("Plano anterior sem justificativa da conclusão. Complete o registro da investigação.")
     with st.expander("Consultar os porquês e o plano 5W2H"):
         st.text(p["problem"])
         for n, field in enumerate(imp.WHY, 1):
@@ -147,9 +196,16 @@ def render(db, interactions, ratings, default):
             col.metric(label, pct(out[key+"_rate"]))
             col.caption(f'{out[key+"_errors"]} desvios em {out[key+"_n"]} avaliações aplicáveis · '
                         f'{out[key+"_start"]} a {out[key+"_end"]}')
+            col.caption(out[key+"_channels"])
         delta = out["delta_pp"]
         variation = "Sem comparação" if delta is None else f"{delta:+.2f}".replace(".", ",") + " p.p."
-        st.markdown(f'**{out["result"]}** · Meta ≤ {pct(p["target"])} · Variação {variation}')
+        st.markdown(f'**{out["result"]}** · Meta ≤ {pct(p["target"])} · Variação {variation} · {out["trend"]}')
+        if out["trend"] == "Inconclusiva":
+            st.info("Complete os períodos e a amostra mínima antes de concluir se a meta foi atingida.")
+        elif out["trend"] == "Aumento":
+            st.warning("A taxa de desvios subiu. Revise as evidências e a composição das amostras antes de ampliar a ação.")
+        elif out["result"] == "Meta não atingida":
+            st.info("A taxa ainda supera o limite. Registre o próximo ajuste e programe uma nova verificação.")
         st.caption("Comparação descritiva. Confira a cobertura das datas e o perfil das amostras. "
                    "A variação isolada não comprova efeito da ação.")
         with st.form(f"review-{ident}", clear_on_submit=True):
@@ -166,4 +222,6 @@ def render(db, interactions, ratings, default):
         with st.expander(f'Verificação #{item["review_id"]} · {item["saved_at"]} UTC · {item["result"]}'):
             st.text(f'{item["title"]} · Meta ≤ {pct(item["target"])}')
             st.text(f'Antes {pct(item["before_rate"])} · Depois {pct(item["after_rate"])}')
+            if pd.notna(item.get("trend")):
+                st.text(f'{item["trend"]} · Antes: {item["before_channels"]} · Depois: {item["after_channels"]}')
             st.text(item["note"])

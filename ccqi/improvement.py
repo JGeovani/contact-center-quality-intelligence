@@ -17,9 +17,10 @@ CREATE TABLE IF NOT EXISTS action_reviews(
 );
 """
 STATES = ["Aberta", "Em andamento", "Concluída"]
+VALIDATIONS = ["Em investigação", "Validada por evidências", "Refutada"]
 WHY = [f"porque_{n}" for n in range(1, 6)]
 FIELDS = ["problem", "evidence", "location", "method", "cost", "channel",
-          "team", "target", "minimum", "days", "applied", "validation", *WHY]
+          "team", "target", "minimum", "days", "applied", "validation", "finding", *WHY]
 
 
 def plans(db):
@@ -32,7 +33,12 @@ def plans(db):
 def save_plan(db, plan, action_id=None):
     columns = ["criterion", "title", "hypothesis", "measure", "owner", "due_date", "status"]
     data = {k: v.strip() if isinstance(v, str) else v for k, v in plan.items()}
-    if any(data.get(k) in ("", None) for k in columns + FIELDS if k not in WHY[1:] + ["applied"]):
+    data.setdefault("finding", "")
+    if data.get("validation") not in VALIDATIONS:
+        raise ValueError("Informe a situação da causa.")
+    if data["validation"] != VALIDATIONS[0] and not data["finding"]:
+        raise ValueError("Documente o teste e o resultado que sustentam a conclusão sobre a causa.")
+    if any(data.get(k) in ("", None) for k in columns + FIELDS if k not in WHY[1:] + ["applied", "finding"]):
         raise ValueError("Preencha o problema, o primeiro porquê, a evidência e todos os campos do plano.")
     for previous, current in zip(WHY, WHY[1:]):
         if data.get(current) and not data.get(previous):
@@ -65,6 +71,33 @@ def save_plan(db, plan, action_id=None):
     return int(action_id)
 
 
+def priorities(pareto):
+    """Triagem por regra da rubrica, sem modificar o Pareto de frequência."""
+    active = pareto.loc[pareto.nonconformities > 0]
+    return active.sort_values(["critical", "nonconformities", "criterion"],
+                              ascending=[False, False, True]).reset_index(drop=True)
+
+
+def deadlines(records, reference):
+    rows = []
+    for p in records:
+        due = date.fromisoformat(p["due_date"])
+        days = (due - reference).days
+        closed = p["status"] == "Concluída"
+        if closed:
+            label = "Concluída"
+        elif days < 0:
+            label = f"{-days} dia(s) de atraso"
+        elif days == 0:
+            label = "Vence hoje"
+        else:
+            label = f"Vence em {days} dia(s)"
+        rows.append({"ID": p["id"], "Ação": p["title"], "Responsável": p["owner"],
+                     "Prazo": due, "Situação": p["status"], "Prazo da ação": label,
+                     "vencida": not closed and days < 0, "closed": closed})
+    return pd.DataFrame(rows).sort_values(["closed", "Prazo", "ID"]) if rows else pd.DataFrame()
+
+
 def compare(plan, interactions, ratings):
     if not plan.get("applied") or pd.isna(plan["applied"]):
         return {"result": "Aguardando implementação"}
@@ -76,7 +109,7 @@ def compare(plan, interactions, ratings):
             base = base[base[field] == plan[field]]
     rows = ratings[(ratings.kind == "primary") & (ratings.criterion == plan["criterion"])
                    & ratings.value.notna()].merge(
-        base[["id", "occurred_at"]], left_on="interaction_id", right_on="id", validate="one_to_one")
+        base[["id", "occurred_at", "channel"]], left_on="interaction_id", right_on="id", validate="one_to_one")
     dates = pd.to_datetime(rows.occurred_at).dt.date
     out = {}
     for prefix, start in (("before", pivot - period), ("after", pivot)):
@@ -84,6 +117,10 @@ def compare(plan, interactions, ratings):
         sample = rows[dates.between(start, end)]
         n = len(sample)
         errors = int((sample.value < 1).sum())
+        counts = sample.channel.value_counts()
+        out[prefix + "_channels"] = " · ".join(
+            f"{channel} {count}/{n}" for channel, count in counts.sort_index().items()
+        ) or "Sem base"
         out.update({prefix + "_start": start.isoformat(), prefix + "_end": end.isoformat(),
                     prefix + "_n": n, prefix + "_errors": errors,
                     prefix + "_rate": 100 * errors / n if n else None})
@@ -96,13 +133,19 @@ def compare(plan, interactions, ratings):
         out["result"] = "Período incompleto"
     elif enough:
         out["result"] = "Meta atingida" if out["after_rate"] <= plan["target"] else "Meta não atingida"
+    out["trend"] = "Inconclusiva"
+    if out["result"].startswith("Meta "):
+        diff = out["after_errors"] * out["before_n"] - out["before_errors"] * out["after_n"]
+        out["trend"] = "Redução" if diff < 0 else "Aumento" if diff > 0 else "Estabilidade"
     return out
 
 
 def save_review(db, plan, outcome, note):
     if not note.strip() or "after_n" not in outcome:
         raise ValueError("Registre a interpretação e o próximo passo após a implementação.")
-    snapshot = json.dumps({**plan, **outcome, "note": note.strip()}, ensure_ascii=False, allow_nan=False)
+    fields = {**plan, **outcome, "note": note.strip()}
+    snapshot = json.dumps({k: None if pd.isna(v) else v for k, v in fields.items()},
+                          ensure_ascii=False, allow_nan=False)
     with db.connect() as con:
         con.execute("INSERT INTO action_reviews(action_id,snapshot) VALUES(?,?)",
                     (int(plan["id"]), snapshot))

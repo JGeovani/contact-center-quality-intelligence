@@ -93,3 +93,50 @@ def test_incomplete_period(db, plan):
     plan.update(minimum=1, days=40, applied="2026-11-02")
     out = imp.compare(plan, db.interactions(), db.all_ratings())
     assert out["result"] == "Período incompleto"
+
+
+def test_critical_first_without_changing_pareto():
+    frame = pd.DataFrame({"critical": [False, True, True, True],
+                          "nonconformities": [44, 11, 6, 0],
+                          "criterion": ["Encerramento", "Procedimento", "Segurança", "Outro"]})
+    ranked = imp.priorities(frame)
+    assert ranked.nonconformities.tolist() == [11, 6, 44]
+    assert frame.nonconformities.tolist() == [44, 11, 6, 0]
+
+
+@pytest.mark.parametrize("state", ["Validada por evidências", "Refutada"])
+def test_conclusion_requires_finding(db, plan, state):
+    plan.update(validation=state, finding=" ")
+    with pytest.raises(ValueError, match="teste"):
+        imp.save_plan(db, plan)
+    plan.update(finding="Comparação documentada dos registros e do roteiro.")
+    ident = imp.save_plan(db, plan)
+    assert imp.plans(db).set_index("id").loc[ident, "finding"] == plan["finding"]
+
+
+def test_deadlines_do_not_count_closed_as_late():
+    from datetime import date
+    records = [dict(id=i, due_date=f"2026-12-{day}", title="Revisar", owner="QA", status=status)
+               for i, (day, status) in enumerate([(14, "Concluída"), (16, "Aberta"),
+                                                  (15, "Em andamento"), (13, "Aberta")])]
+    report = imp.deadlines(records, date(2026, 12, 15))
+    assert list(report.ID) == [3, 2, 1, 0]
+    assert list(report.vencida) == [True, False, False, False]
+    assert report.iloc[1]["Prazo da ação"] == "Vence hoje"
+
+
+def test_target_and_variation_are_independent(plan):
+    base = pd.DataFrame(dict(id=list("abcd"), channel=["Chat", "Chat", "Chat", "E-mail"],
+        team=["A"]*4, occurred_at=["2026-11-01", "2026-11-15", "2026-11-16", "2026-11-30"]))
+    ratings = pd.DataFrame(dict(interaction_id=list("abcd"), criterion=["closure"]*4,
+        kind=["primary"]*4, value=[0, 0, 1, 0]))
+    plan.update(minimum=2, target=10)
+    outcome = imp.compare(plan, base, ratings)
+    assert (outcome["trend"], outcome["result"]) == ("Redução", "Meta não atingida")
+    assert outcome["after_channels"] == "Chat 1/2 · E-mail 1/2"
+    ratings["value"] = [1, 1, 1, 0]
+    plan.update(target=50)
+    outcome = imp.compare(plan, base, ratings)
+    assert (outcome["trend"], outcome["result"]) == ("Aumento", "Meta atingida")
+    plan.update(minimum=3)
+    assert imp.compare(plan, base, ratings)["trend"] == "Inconclusiva"

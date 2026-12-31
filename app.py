@@ -315,21 +315,27 @@ elif page=="Calibração":
 elif page=="Melhoria contínua":
     heading("Melhoria contínua","Priorize não conformidades, registre hipóteses de causa e acompanhe ações.")
     df=pareto(ratings,ids)
+    from ccqi.plan_ui import triage, render
+    default = triage(df, filtered, ratings)
     st.subheader("Pareto de não conformidades")
     st.caption("Contagem de critérios com resultado parcial ou não conforme nas avaliações principais. Um atendimento pode conter mais de um desvio.")
     if df.nonconformities.sum():
         fig=make_subplots(specs=[[{"secondary_y":True}]])
-        fig.add_trace(go.Bar(x=df.criterion,y=df.nonconformities,name="Ocorrências",marker_color=PALETTE[0],hovertemplate="%{x}<br>%{y} ocorrência(s)<extra></extra>"),secondary_y=False)
+        fig.add_trace(go.Bar(x=df.criterion,y=df.nonconformities,name="Ocorrências",marker_color=["#102b40" if critical else PALETTE[0] for critical in df.critical],hovertemplate="%{x}<br>%{y} ocorrência(s)<extra></extra>"),secondary_y=False)
         fig.add_trace(go.Scatter(x=df.criterion,y=df.cumulative_pct,name="% acumulado",mode="lines+markers",line=dict(color=PALETTE[2],width=3)),secondary_y=True)
         fig.add_hline(y=80,line_dash="dash",line_color="#9AA7B3",secondary_y=True)
         fig.update_yaxes(title_text="Ocorrências",secondary_y=False)
         fig.update_yaxes(range=[0,105],ticksuffix="%",title_text="% acumulado",secondary_y=True)
-        fig.update_xaxes(tickangle=-24)
+        fig.update_layout(showlegend=False)
+        fig.update_yaxes(tickvals=[0,20,40,60,80,100], secondary_y=True)
+        fig.update_xaxes(tickangle=-50, tickmode="array", tickvals=df.criterion,
+                         ticktext=[name.split()[0] for name in df.criterion])
+        st.caption("Barras em azul-escuro indicam critérios críticos. A linha laranja mostra a participação acumulada e a tracejada marca 80%.")
         chart(fig,390)
     else:st.info("Nenhuma não conformidade neste recorte.")
-    st.dataframe(df[["criterion","applicable","nonconformities","rate","cumulative_pct"]].rename(columns={"criterion":"Critério","applicable":"Aplicáveis","nonconformities":"Desvios","rate":"Taxa de desvio %","cumulative_pct":"Acumulado %"}).round(1),hide_index=True,width="stretch")
-    from ccqi.plan_ui import render
-    render(db, all_data, ratings, df.iloc[0]["key"])
+    df["Crítico"] = df.critical.map({True:"Sim", False:"Não"})
+    st.dataframe(df[["criterion","Crítico","applicable","nonconformities","rate","cumulative_pct"]].rename(columns={"criterion":"Critério","applicable":"Aplicáveis","nonconformities":"Desvios","rate":"Taxa de desvio %","cumulative_pct":"Acumulado %"}).round(1),hide_index=True,width="stretch")
+    render(db, all_data, ratings, default)
 
 elif page=="Relatórios":
     heading("Relatórios e evidências","Exporte resultados filtrados em formato aberto para análise, apresentação ou auditoria.")

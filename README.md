@@ -53,14 +53,22 @@ Para reduzir o volume de desvios, a primeira hipótese a testar é se os agentes
 
 ### Exercício de eficácia · 5 Porquês e 5W2H
 
-Em **Melhoria contínua**, escolha **Exemplo guiado · Encerramento** em **Criar ou editar**. Revise as hipóteses, confira o plano e clique em **Registrar ação**. A simulação considera 16 de novembro como data de implementação. A meta ilustrativa é ficar em até 12% de desvios, com pelo menos 30 avaliações aplicáveis em cada período.
+Em **Melhoria contínua**, abra **Investigar critério**. A fila sugere primeiro os desvios que zeram a nota, por frequência dentro de cada grupo. Na base inicial, Procedimento e solução tem 11 desvios e Segurança e privacidade tem 6. Já o Pareto ordena todos os desvios pelo volume e começa por Encerramento e próximos passos, com 44. Uma interação pode ter vários desvios.
+
+Abra as evidências e escolha um atendimento. No novo plano, confira o critério sugerido, o canal e a equipe. Os filtros laterais afetam a investigação e o Pareto. Cada plano mantém seu próprio recorte. Registre os porquês enquanto houver evidências. Para validar ou refutar a hipótese, descreva o teste e o resultado. O aplicativo exige o registro, e a avaliação da evidência cabe ao responsável.
+
+Para testar a medição, escolha **Exemplo guiado · Encerramento** em **Criar ou editar**. Revise as hipóteses, confira o plano e clique em **Registrar ação**. A simulação considera 16 de novembro como data de implementação. A meta ilustrativa é ficar em até 12% de desvios, com pelo menos 30 avaliações aplicáveis em cada período.
 
 | Período | Desvios | Avaliações aplicáveis | Taxa |
 |---|---:|---:|---:|
 | 1 a 15 de novembro | 21 | 131 | 16,03% |
 | 16 a 30 de novembro | 23 | 129 | 17,83% |
 
+No acompanhamento, confira o responsável, o prazo e a situação do plano. A data de referência, inicialmente a data do servidor, permite simular prazos com a situação atual das ações. O cálculo de atraso exclui ações concluídas. O quadro não reconstrói o histórico de cada data.
+
 A ação simulada foi concluída, mas **a meta não foi atingida**. A taxa subiu 1,80 ponto percentual. Antes de rever o roteiro, compare o perfil dos atendimentos e confira as evidências dos 23 desvios. A intervenção é hipotética e a comparação não demonstra causalidade.
+
+A variação descreve a direção da taxa de desvios. A meta depende da taxa final. Se faltar amostra ou se a base não cobrir as datas extremas das duas janelas, a direção é classificada como inconclusiva. O histórico registra a distribuição das avaliações aplicáveis por canal, a interpretação e o próximo passo. Em **Relatórios**, use **Exportar histórico de verificações**.
 
 Registre sua interpretação em **Registrar verificação**. Em **Relatórios**, exporte o histórico antes de encerrar a sessão. Os resultados acima correspondem à base inicial sem alterações.
 
