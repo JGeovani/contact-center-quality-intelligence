@@ -83,31 +83,3 @@ jobs:
           cd "$RUNNER_TEMP/check"
           cmp SHA256SUMS "$GITHUB_WORKSPACE/dist/SHA256SUMS"
           sha256sum -c SHA256SUMS
-
-  align_source:
-    name: Alinhar os arquivos de código-fonte da versão 1.0.0
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '1ffed7f0451570744e1eaede0e6decc26e22c7cf' && github.repository == 'JGeovani/contact-center-quality-intelligence'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          persist-credentials: false
-      - name: Conferir a publicação e alinhar a tag à revisão atual
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          api="repos/$GITHUB_REPOSITORY/git"
-          test "$(gh api "$api/ref/tags/v1.0.0" --jq .object.sha)" = "b4fae06979aac74f1d93e1be1f2408de28e1afec"
-          gh release view v1.0.0 --json body --jq .body > /tmp/notes
-          python3 -c 'from pathlib import Path; assert Path("/tmp/notes").read_text().strip() == Path("CHANGELOG.md").read_text().strip()'
-          gh release download v1.0.0 --dir /tmp/packages
-          (cd /tmp/packages && sha256sum -c SHA256SUMS)
-          for file in app.py README.md CHANGELOG.md; do
-            unzip -p /tmp/packages/CCQI-v1.0.0.zip "CCQI-v1.0.0/$file" | cmp "$file" -
-          done
-          gh api -X PATCH "$api/refs/tags/v1.0.0" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha
-          test "$(gh api "$api/ref/tags/v1.0.0" --jq .object.sha)" = "$GITHUB_SHA"
