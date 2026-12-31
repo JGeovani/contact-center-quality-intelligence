@@ -83,13 +83,20 @@ Abra o endereço informado no terminal (normalmente http://localhost:8501). No p
 
 Para reproduzir o isolamento da demonstração pública, use `python -m streamlit run demo.py`. Não use dados de clientes.
 
+## Integração contínua
+
+O [fluxo de qualidade](../.github/workflows/ci.yml) executa a suíte em Python 3.11 e 3.12 no Linux, em ambientes separados. Ele roda em atualizações de `main`, em pull requests e por acionamento manual no [GitHub Actions](https://github.com/JGeovani/contact-center-quality-intelligence/actions/workflows/ci.yml). Uma falha em uma versão não interrompe a outra.
+
+O relatório do pytest identifica cada teste. A suíte compara indicadores com os CSVs, verifica o pacote e as referências do Power BI e percorre links locais, imagens e âncoras Markdown dos arquivos README e de `docs/`. Ela não acessa endereços externos nem executa o Power BI Desktop. O selo no README acompanha a execução de `main`.
+
 ## Testar
 
-Na raiz do projeto, com o ambiente virtual ativo, execute os dois comandos.
+Na raiz do projeto, com o ambiente virtual ativo, execute os comandos.
 
 ```bash
 python -m pip install -r requirements-dev.txt
-python -m pytest -q
+python -m pip check
+python -m pytest -v --tb=short
 ```
 
 Os [testes](../tests/) cobrem cálculos, banco, interface, estudos, exportações e estrutura do Power BI. A execução do DAX no Desktop é uma [validação separada](../powerbi/README.md#validação).

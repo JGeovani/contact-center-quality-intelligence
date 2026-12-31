@@ -1,5 +1,7 @@
 # Contact Center Quality Intelligence
 
+[![Testes do CCQI](https://github.com/JGeovani/contact-center-quality-intelligence/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JGeovani/contact-center-quality-intelligence/actions/workflows/ci.yml)
+
 [**Abrir o CCQI**](https://contact-center-quality-intelligence.streamlit.app/) · [Relatório executivo em PDF](docs/CCQI-2026-11.pdf) · [Power BI](powerbi/README.md) · [Demonstração em 3 minutos](docs/demo.md)
 
 **Quais atendimentos revisar primeiro quando a qualidade fica abaixo da meta?** O CCQI permite selecionar atendimentos de telefone, chat e e-mail, conferir o que cada avaliador registrou e acompanhar uma ação corretiva.
