@@ -6,6 +6,10 @@ O CCQI simula a rotina de um analista de qualidade em atendimentos por telefone,
 
 Projeto independente, sem vínculo com a Concentrix. **Todos os dados, procedimentos e metas são fictícios.** Use apenas informações simuladas. As alterações na demonstração pública ficam na sessão do visitante.
 
+## [Cinco decisões de qualidade](docs/estudos.md)
+
+Por onde começar quando o QA fica abaixo da meta? Os estudos investigam as penalidades críticas, comparam canais, examinam a Equipe B, discutem o consenso do CC-0024 e avaliam uma ação de encerramento. Em **Estudos de caso** na demonstração, escolha uma decisão e exporte os registros usados na análise. A base de novembro de 2026 permanece fixa para facilitar a reprodução.
+
 ## Visão geral
 
 Em novembro de 2026, **260 das 360 interações** receberam uma avaliação principal. A nota média de qualidade (QA) foi **87,83%**, 2,17 pontos percentuais abaixo da meta de 90%. As 53 segundas leituras servem para calibração e ficam fora dessa média.
@@ -129,6 +133,7 @@ Abra o endereço informado no terminal (normalmente http://localhost:8501). No p
 | Monitoria | Fila de pendentes, amostra aleatória simples ou proporcional por canal com semente, registros sintéticos, scorecards com pesos, evidências obrigatórias para desvios e rascunho de feedback baseado em regras |
 | Calibração | Segunda avaliação independente, diferença de notas, divergências por critério, concordância exata, Kappa de Cohen, consenso justificado, feedback e histórico em CSV |
 | Melhoria contínua | Pareto, 5 Porquês, plano 5W2H, comparação antes e depois e histórico de verificações |
+| Estudos de caso | Cinco decisões gerenciais com evidências da base sintética inicial e exportação por estudo |
 | Relatórios | PDF executivo, consolidação de indicadores e exportações CSV de interações, evidências, Pareto, calibrações e ações |
 
 ## Rubrica e regras de cálculo

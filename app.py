@@ -70,27 +70,30 @@ ratings=db.all_ratings()
 RUBRIC_MAP={c.key:c for c in RUBRIC}
 CHANNELS=["Telefone","Chat","E-mail"]
 PALETTE=["#087D82","#3D6C9C","#DC9755","#9DB5C7"]
-NAV=["Visão geral","Monitoria","Calibração","Melhoria contínua","Relatórios"]
+NAV=["Visão geral","Monitoria","Calibração","Melhoria contínua","Relatórios","Estudos de caso"]
 
 with st.sidebar:
     st.markdown("### CCQI")
     st.caption("Contact Center Quality Intelligence")
     page=st.radio("Navegação",NAV,label_visibility="collapsed",key="navigation")
     st.divider()
+    fixed = page == "Estudos de caso"
+    if fixed:
+        st.caption("Os estudos usam a base original. Os filtros ficam disponíveis nas demais páginas.")
     st.markdown("**Filtros da operação**")
     min_date,max_date=min(all_data["date"]),max(all_data["date"])
     def reset_filters():
         st.session_state.period = (min_date, max_date)
         st.session_state.channels = CHANNELS.copy()
         st.session_state.teams = sorted(all_data.team.unique())
-    period=st.date_input("Período",key="period",format="DD/MM/YYYY",value=(min_date,max_date),min_value=min_date,max_value=max_date)
+    period=st.date_input("Período",key="period",disabled=fixed,format="DD/MM/YYYY",value=(min_date,max_date),min_value=min_date,max_value=max_date)
     if isinstance(period,(tuple,list)) and len(period)==2:
         start,end=period
     else:
         start=end=period[0] if isinstance(period,(tuple,list)) and period else min_date
-    channels=st.multiselect("Canal",CHANNELS,default=CHANNELS,key="channels")
-    teams=st.multiselect("Equipes",sorted(all_data.team.unique()),default=sorted(all_data.team.unique()),key="teams")
-    st.button("Restaurar filtros",on_click=reset_filters,width="stretch")
+    channels=st.multiselect("Canal",CHANNELS,default=CHANNELS,key="channels",disabled=fixed)
+    teams=st.multiselect("Equipes",sorted(all_data.team.unique()),default=sorted(all_data.team.unique()),key="teams",disabled=fixed)
+    st.button("Restaurar filtros",on_click=reset_filters,disabled=fixed,width="stretch")
     st.divider()
     st.markdown("**Ambiente de demonstração**")
     if demo_database:
@@ -101,7 +104,7 @@ with st.sidebar:
 filtered=all_data[(all_data.date>=start)&(all_data.date<=end)&all_data.channel.isin(channels)&all_data.team.isin(teams)].copy()
 ids=filtered.id.tolist()
 filtered_audits=filtered[filtered.audit_id.notna()].copy()
-if page!="Melhoria contínua" and filtered.empty:
+if not fixed and page!="Melhoria contínua" and filtered.empty:
     st.warning("Nenhuma interação corresponde aos filtros. Ajuste o período, canais ou equipes.")
 def pct(v): return "—" if v is None or pd.isna(v) else f"{v:.1f}%".replace(".",",")
 def num(v): return "—" if v is None or pd.isna(v) else f"{v:.1f}".replace(".",",")
@@ -115,13 +118,13 @@ def chart(fig,height=320):
     fig.update_yaxes(automargin=True,gridcolor="#e7edf3",zerolinecolor="#e7edf3")
     fig.update_layout(separators=",.")
     st.plotly_chart(fig,theme=None,width="stretch",config={"displayModeBar":False})
-def csv_download(label,df,filename,key):
+def csv_download(label,df,filename,key,*,on_click="rerun"):
     # Evita fórmulas em campos livres abertos em planilhas.
     def safe(value):
         if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
             return "'" + value
         return value
-    st.download_button(label,data=df.map(safe).to_csv(index=False).encode("utf-8-sig"),file_name=filename,mime="text/csv",key=key)
+    st.download_button(label,data=df.map(safe).to_csv(index=False).encode("utf-8-sig"),file_name=filename,mime="text/csv",key=key,on_click=on_click)
 def details(row):
     c1,c2,c3,c4=st.columns(4)
     c1.metric("Canal",row.channel);c2.metric("Agente",row.agent)
@@ -193,7 +196,14 @@ def result_card(a):
 if "notice" in st.session_state:
     st.success(st.session_state.pop("notice"))
 
-if page=="Visão geral":
+if fixed:
+    from ccqi.studies import render as show_studies
+    st.markdown('<div class="cc-banner"><small>DADOS SINTÉTICOS · NOVEMBRO DE 2026</small>'
+                '<h1>Estudos de caso</h1><p>Base inicial fixa · Os filtros e as alterações da sessão '
+                'não modificam estes estudos.</p></div>', unsafe_allow_html=True)
+    show_studies(csv_download)
+
+elif page=="Visão geral":
     heading("Visão geral",f"Meta de QA de {TARGET_QA:.0f}% · Avaliações principais")
     overview(filtered, filtered_audits, chart)
 
