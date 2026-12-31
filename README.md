@@ -72,7 +72,7 @@ O período, os canais e as equipes selecionados delimitam os indicadores e o Par
 
 [Ver o relatório inicial de novembro de 2026](docs/CCQI-2026-11.pdf)
 
-O QA médio considera 260 monitorias. A satisfação (CSAT) considera as 270 respostas válidas à pesquisa. A cobertura usa as 360 interações. O painel arredonda os percentuais para uma casa decimal e o consolidado exibe duas.
+O QA médio considera 260 monitorias. A satisfação (CSAT) considera as 270 respostas válidas à pesquisa. A cobertura usa as 360 interações. Os cartões da visão geral e o consolidado exibem duas casas decimais. Use **Restaurar filtros** para voltar à seleção completa.
 
 ![Consolidado gerencial com os valores e as bases de cálculo dos indicadores](docs/imagens/relatorios.jpg)
 

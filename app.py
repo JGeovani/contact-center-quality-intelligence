@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import date, timedelta
 import streamlit as st
 import pandas as pd
-import plotly.express as px
+from ccqi.overview import render as overview
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from ccqi.db import Database
@@ -33,11 +33,27 @@ st.markdown("""
 }
 h1,h2,h3{letter-spacing:-.025em;color:#192e45;}
 [data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2{color:#192e45;}
-.cc-banner{background:#102b40;color:#fff;padding:23px 28px;border-radius:16px;margin-bottom:20px;box-shadow:0 5px 16px #122b4015;}
+.cc-banner{background:#102b40;color:#fff;padding:15px 22px;border-radius:12px;margin-bottom:0;box-shadow:0 5px 16px #122b4015;}
 .cc-banner small{color:#bee8e4;font-weight:600;letter-spacing:.07em;}
-.cc-banner h1{color:#fff;margin:4px 0 6px;font-size:2rem;line-height:1.15;}
+.cc-banner h1{color:#fff;margin:4px 0 6px;padding:0;font-size:1.7rem;line-height:1.15;}
 .cc-banner p{color:#dbe9ef;margin:0;font-size:.96rem;}
 .cc-section{margin-top:8px;font-weight:650;color:#3c536a;}
+
+[data-testid="stMainBlockContainer"]{container-type:inline-size}
+[data-testid="stSidebar"] [role="radiogroup"] label{padding:5px 10px;border-radius:7px;width:100%}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#def2ef;color:#005a57}
+[data-testid="stMetricValue"]{font-size:clamp(1.3rem,2.3vw,1.9rem)}
+[data-testid="stPlotlyChart"]{background:white;border-radius:12px;overflow:hidden}
+[data-testid="stMain"] h3{font-size:1.12rem;padding:0.45rem 0 0.55rem}
+.cc-grid{margin:14px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cc-card{background:white;border:1px solid #dae4eb;border-radius:12px;padding:14px 16px;color:#112f43}
+.cc-card span,.cc-card small{display:block;font-size:.9rem;font-weight:600}
+.cc-card small{color:#485f71;font-size:.82rem;font-weight:500}
+.cc-card strong{line-height:1.45;font-size:clamp(1.45rem,3cqw,2rem);font-variant-numeric:tabular-nums}
+.cc-card.low strong,.cc-card.low small{color:#a44618}
+.cc-card.good strong,.cc-card.good small{color:#00736e}
+@container(max-width:740px){.cc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cc-card{padding:10px}}
+@container(max-width:300px){.cc-grid{grid-template-columns:1fr}}
 </style>
 """,unsafe_allow_html=True)
 ROOT=Path(__file__).resolve().parent
@@ -62,13 +78,18 @@ with st.sidebar:
     st.divider()
     st.markdown("**Filtros da operação**")
     min_date,max_date=min(all_data["date"]),max(all_data["date"])
-    period=st.date_input("Período",value=(min_date,max_date),min_value=min_date,max_value=max_date)
+    def reset_filters():
+        st.session_state.period = (min_date, max_date)
+        st.session_state.channels = CHANNELS.copy()
+        st.session_state.teams = sorted(all_data.team.unique())
+    period=st.date_input("Período",key="period",format="DD/MM/YYYY",value=(min_date,max_date),min_value=min_date,max_value=max_date)
     if isinstance(period,(tuple,list)) and len(period)==2:
         start,end=period
     else:
         start=end=period[0] if isinstance(period,(tuple,list)) and period else min_date
-    channels=st.multiselect("Canal",CHANNELS,default=CHANNELS)
-    teams=st.multiselect("Equipes",sorted(all_data.team.unique()),default=sorted(all_data.team.unique()))
+    channels=st.multiselect("Canal",CHANNELS,default=CHANNELS,key="channels")
+    teams=st.multiselect("Equipes",sorted(all_data.team.unique()),default=sorted(all_data.team.unique()),key="teams")
+    st.button("Restaurar filtros",on_click=reset_filters,width="stretch")
     st.divider()
     st.markdown("**Ambiente de demonstração**")
     if demo_database:
@@ -84,14 +105,15 @@ if page!="Melhoria contínua" and filtered.empty:
 def pct(v): return "—" if v is None or pd.isna(v) else f"{v:.1f}%".replace(".",",")
 def num(v): return "—" if v is None or pd.isna(v) else f"{v:.1f}".replace(".",",")
 def heading(title,sub):
-    st.markdown(f'<div class="cc-banner"><small>QUALIDADE OPERACIONAL • DADOS SINTÉTICOS</small><h1>{title}</h1><p>{sub}</p></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="cc-banner"><small>DADOS SINTÉTICOS · {start:%d/%m/%Y} – {end:%d/%m/%Y}</small><h1>{title}</h1><p>{sub}</p></div>',unsafe_allow_html=True)
 def chart(fig,height=320):
-    fig.update_layout(height=height,margin=dict(l=10,r=12,t=15,b=10),paper_bgcolor="white",
+    fig.update_layout(height=height,margin=dict(l=54,r=28,t=18,b=40),paper_bgcolor="white",
       plot_bgcolor="white",font=dict(family="Arial",color="#263b50",size=12),
       hoverlabel=dict(bgcolor="white"),legend=dict(orientation="h",y=-.18,x=0),colorway=PALETTE)
-    fig.update_xaxes(showgrid=False)
-    fig.update_yaxes(gridcolor="#e7edf3",zerolinecolor="#e7edf3")
-    st.plotly_chart(fig,width="stretch",config={"displayModeBar":False})
+    fig.update_xaxes(showgrid=False,automargin=True)
+    fig.update_yaxes(automargin=True,gridcolor="#e7edf3",zerolinecolor="#e7edf3")
+    fig.update_layout(separators=",.")
+    st.plotly_chart(fig,theme=None,width="stretch",config={"displayModeBar":False})
 def csv_download(label,df,filename,key):
     # Evita fórmulas em campos livres abertos em planilhas.
     def safe(value):
@@ -166,32 +188,8 @@ if "notice" in st.session_state:
     st.success(st.session_state.pop("notice"))
 
 if page=="Visão geral":
-    heading("Visão geral de qualidade","Acompanhe desempenho, cobertura de monitoria e experiência do cliente.")
-    k=kpis(filtered)
-    for group in [
-      [("QA médio",pct(k["qa"]),f"Meta simulada: {TARGET_QA:.0f}%"),("Monitorias",str(k["audited"]),f"{k['interactions']} interações no recorte"),("Cobertura",pct(k["coverage"]),"Monitoradas / recebidas"),("Falhas críticas",pct(k["critical_rate"]),"Sobre avaliações principais")],
-      [("Aprovadas",pct(k["pass_rate"]),f"QA ≥ {TARGET_QA:.0f}%"),("CSAT",pct(k["csat"]),f"{k['csat_n']} respostas (4–5 estrelas)"),("SLA",pct(k["sla"]),"Casos dentro do prazo"),("FCR",pct(k["fcr"]),"Resolvidos no primeiro contato")]]:
-        for col,(label,value,help_txt) in zip(st.columns(4),group):
-            col.metric(label,value,help=help_txt)
-    st.caption("QA e aprovação usam apenas avaliações principais realizadas. As demais métricas usam os respectivos denominadores. Segunda leitura de calibração não duplica o KPI.")
-    if not filtered_audits.empty:
-        left,right=st.columns([1.5,1])
-        with left:
-            st.subheader("Evolução do QA")
-            trend=filtered_audits.groupby("date",as_index=False).agg(qa=("final_score","mean"),n=("id","count"))
-            chart(go.Figure([
-                go.Scatter(x=trend.date,y=trend.qa,mode="lines+markers",name="QA médio",line=dict(color=PALETTE[0],width=3),customdata=trend.n,hovertemplate="%{x}<br>QA %{y:.1f}%<br>Avaliações %{customdata}<extra></extra>"),
-                go.Scatter(x=trend.date,y=[TARGET_QA]*len(trend),name="Meta",line=dict(color="#DC9755",dash="dash"),mode="lines")
-            ]).update_yaxes(range=[0,105],ticksuffix="%"))
-        with right:
-            st.subheader("QA por canal")
-            channel_qa=filtered_audits.groupby("channel",as_index=False).agg(qa=("final_score","mean"),n=("id","count"))
-            chart(px.bar(channel_qa,x="channel",y="qa",color="channel",color_discrete_sequence=PALETTE,text_auto=".1f",hover_data=["n"]).update_layout(showlegend=False).update_yaxes(range=[0,105],ticksuffix="%"))
-        st.subheader("Desempenho por equipe")
-        team=filtered.groupby("team").apply(lambda g:pd.Series(kpis(g)),include_groups=False).reset_index()
-        st.dataframe(team[["team","interactions","audited","coverage","qa","critical_rate","csat","sla","fcr"]].rename(columns={"team":"Equipe","interactions":"Interações","audited":"Avaliadas","coverage":"Cobertura %","qa":"QA %","critical_rate":"Críticas %","csat":"CSAT %","sla":"SLA %","fcr":"FCR %"}).round(1),hide_index=True,width="stretch")
-    else:
-        st.info("Não há avaliações principais no recorte. Registre uma monitoria para habilitar os indicadores correspondentes.")
+    heading("Visão geral",f"Meta de QA de {TARGET_QA:.0f}% · Avaliações principais")
+    overview(filtered, filtered_audits, chart)
 
 elif page=="Monitoria":
     heading("Monitoria de atendimentos","Selecione a amostra, revise as interações e registre avaliações com evidências.")
@@ -215,7 +213,7 @@ elif page=="Monitoria":
             sm=filtered[filtered.id.isin(all_sample)]
             if len(sm):
                 st.markdown("**Amostra ativa**")
-                st.dataframe(sm[["id","channel","agent","reason","audit_status"]],hide_index=True,width="stretch")
+                st.dataframe(sm[["id","channel","agent","reason","audit_status"]].rename(columns={"id":"ID","channel":"Canal","agent":"Agente","reason":"Motivo","audit_status":"Status"}),hide_index=True,width="stretch")
                 csv_download("Exportar amostra",sm[["id","channel","agent","team","reason","audit_status"]],"amostra.csv","sample_csv")
             else:
                 st.info("Gere a amostra para criar uma fila de casos a revisar.")
