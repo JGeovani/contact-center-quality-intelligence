@@ -119,7 +119,7 @@ Abra o endereço informado no terminal (normalmente http://localhost:8501). No p
 |---|---|
 | Visão geral | QA médio, aprovação, cobertura, falhas críticas, CSAT, SLA e FCR; evolução diária, comparação por canal/equipe; filtros por data, canal e equipe |
 | Monitoria | Fila de pendentes, amostra aleatória simples ou proporcional por canal com semente, registros sintéticos, scorecards com pesos, evidências obrigatórias para desvios e rascunho de feedback baseado em regras |
-| Calibração | Segunda avaliação independente, diferença de notas, divergências por critério, concordância exata e Kappa de Cohen |
+| Calibração | Segunda avaliação independente, diferença de notas, divergências por critério, concordância exata, Kappa de Cohen, consenso justificado, feedback e histórico em CSV |
 | Melhoria contínua | Pareto, 5 Porquês, plano 5W2H, comparação antes e depois e histórico de verificações |
 | Relatórios | PDF executivo, consolidação de indicadores e exportações CSV de interações, evidências, Pareto, calibrações e ações |
 
@@ -185,7 +185,9 @@ Veja [o roteiro de demonstração](docs/demo.md), [o dicionário de dados e arqu
 
 ## Versão 0.2 • Calibração com evidências
 
-Para uma demonstração guiada, abra [o exercício CC-0024](docs/calibracao.md). O novo formulário exige classificação explícita de todos os itens aplicáveis. A segunda leitura simulada pode divergir propositalmente. Os trechos citados nas avaliações geradas vêm do próprio caso. Na tela Calibração, filtre a fila, compare evidências e exporte o CSV de divergências pelo ID do caso.
+Para uma demonstração guiada, abra [o exercício CC-0024](docs/calibracao.md). O novo formulário exige classificação explícita de todos os itens aplicáveis. A segunda leitura simulada pode divergir propositalmente. Os trechos citados nas avaliações geradas vêm do próprio caso. Em **Calibração**, procure CC-0024, confira o registro operacional e decida cada divergência. O formulário exige responsável, justificativa por critério, observação, orientação e acompanhamento. A nota de consenso reutiliza a rubrica e não altera as leituras, o QA da operação ou a concordância.
+
+**Histórico de decisões** preserva as versões anteriores. Salvar novamente qualquer leitura arquiva o consenso vigente, mesmo que a nota permaneça igual. A exportação CSV por atendimento inclui uma linha por critério divergente de cada versão, com as evidências das leituras da época. Na demonstração pública, exporte antes de encerrar a sessão. O responsável é informado pelo usuário, sem autenticação ou aprovação eletrônica.
 
 A base nova é criada em data/ccqi_v02.sqlite. A base antiga permanece separada, sem migração automática. Para consultar a base antiga, aponte CCQI_DB_PATH para o arquivo anterior após fazer uma cópia de segurança. Nesse caso, os registros existentes são usados como estão, sem a nova geração de cenários. Se já tiver definido essa variável, remova-a da sessão antes de executar a demonstração nova.
 

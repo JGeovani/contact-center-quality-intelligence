@@ -8,6 +8,7 @@ from ccqi.overview import render as overview
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from ccqi.db import Database
+from ccqi.consensus_ui import render as consensus_panel
 from ccqi import improvement as imp
 from ccqi.seed import seed, CASES
 from ccqi.scenarios import policy
@@ -168,12 +169,17 @@ def scorecard(row,kind,existing=None):
             st.rerun()
         except ValueError as e:st.error(str(e))
 
+def critical_alert(a, label):
+    failed = [c.name for c in RUBRIC if c.critical and a["ratings"][c.key] == 0]
+    if failed:
+        st.error(f"{label} · Falha crítica em {', '.join(failed)}. Nota bruta de {pct(a['raw_score'])} reduzida a zero.")
+
 def result_card(a):
     cols=st.columns(3)
     cols[0].metric("QA final",pct(a["final_score"]))
     cols[1].metric("QA antes da penalidade",pct(a["raw_score"]))
     cols[2].metric("Peso aplicável",str(a["applicable_weight"])+"%")
-    if a["critical_failure"]:st.error("Falha crítica: a pontuação final foi zerada.")
+    critical_alert(a, "Avaliação")
     if a["feedback"]:st.info(a["feedback"])
     suggestions=feedback_suggestion(a["ratings"],a["evidence"])
     if suggestions:
@@ -232,7 +238,10 @@ elif page=="Monitoria":
                 row=view[view.id==sid].iloc[0]
                 details(row)
                 old=db.get_audit(sid)
-                if old:result_card(old)
+                if old:
+                    result_card(old)
+                    if db.query("SELECT id FROM consensus WHERE interaction_id=? AND current=1", (sid,)).size:
+                        st.warning("Salvar novamente a avaliação arquiva o consenso vigente deste atendimento.")
                 scorecard(row,"primary",old)
 
 elif page=="Calibração":
@@ -250,13 +259,16 @@ elif page=="Calibração":
         st.caption(f"{matches} de {comparable} itens comparáveis tiveram a mesma avaliação. Divergências: {comparable - matches}.")
     st.caption("A concordância por item segue o Power BI. A média por atendimento dá o mesmo peso a cada par com itens comparáveis. Ambas excluem itens N/A em qualquer leitura. O Kappa médio considera apenas valores definidos.")
     if not filtered_audits.empty:
+        resolved = set(db.query("SELECT interaction_id FROM consensus WHERE current=1").interaction_id)
+        pending = set(summary.loc[(summary.matches < summary.n) | (summary.na_disagreement > 0), "id"]) - resolved
+        st.caption(f"{len(pending)} atendimento(s) com divergências aguardam consenso neste recorte.")
         calibrated=set(summary.id)
         view_mode=st.radio("Situação da calibração",["Todas","Aguardando segunda leitura","Com segunda leitura"],horizontal=True)
         eligible=[x for x in filtered_audits.id if view_mode=="Todas" or (x in calibrated)==(view_mode=="Com segunda leitura")]
         if not eligible:
             st.info("Nenhum caso nessa situação. Selecione outra opção.")
             st.stop()
-        sid=st.selectbox("Selecione uma interação avaliada",eligible,format_func=lambda x:f"{x} · {filtered_audits.loc[filtered_audits.id==x,'channel'].iloc[0]}")
+        sid=st.selectbox("Selecione uma interação avaliada",eligible,format_func=lambda x:f"{x} · {filtered_audits.loc[filtered_audits.id==x,'channel'].iloc[0]}" + (" · Pendente de consenso" if x in pending else " · Consenso registrado" if x in resolved else ""),key="calibration-case")
         row=filtered_audits[filtered_audits.id==sid].iloc[0]
         primary=db.get_audit(sid); second=db.get_audit(sid,"calibration")
         if second:
@@ -264,6 +276,8 @@ elif page=="Calibração":
             result=agreement(primary["ratings"],second["ratings"])
             s1,s2,s3,s4=st.columns(4)
             s1.metric("QA principal",pct(primary["final_score"]));s2.metric("QA segunda leitura",pct(second["final_score"]));s3.metric("Concordância",pct(result["agreement"]));s4.metric("Kappa","—" if result["kappa"] is None else f"{result['kappa']:.3f}")
+            critical_alert(primary, "Principal")
+            critical_alert(second, "Segunda leitura")
             comparison=pd.DataFrame([{"Critério":c.name,"Principal":LEVELS[primary["ratings"][c.key]],"Segunda leitura":LEVELS[second["ratings"][c.key]],"Resultado":"Concordante" if primary["ratings"][c.key]==second["ratings"][c.key] else "Divergente"} for c in RUBRIC])
             st.dataframe(comparison,hide_index=True,width="stretch")
             st.caption(f"{primary['evaluator']} × {second['evaluator']} · {result['na_disagreement']} divergência(s) de aplicabilidade.")
@@ -282,8 +296,12 @@ elif page=="Calibração":
                 csv_download(f"Exportar divergências de {sid}",review,f"divergencias_{sid}.csv",f"case-diff-{sid}")
             else:
                 st.success("As duas leituras coincidem em todos os critérios.")
+            with st.expander("Consultar diálogo e registro operacional"):
+                details(row)
+            consensus_panel(db, sid, (primary, second), csv_download)
             with st.expander("Revisar interação e segunda leitura"):
-                details(row);scorecard(row,"calibration",second)
+                st.caption("Salvar novamente a leitura arquiva o consenso vigente deste atendimento.")
+                scorecard(row,"calibration",second)
         else:
             st.info("A nota principal permanece oculta até salvar a segunda leitura.")
             details(row);scorecard(row,"calibration")
@@ -291,6 +309,7 @@ elif page=="Calibração":
         st.info("É necessário registrar uma monitoria principal no recorte.")
     if not summary.empty:
         st.subheader("Histórico de calibrações")
+        summary.insert(1, "Consenso", ["Pendente" if x in pending else "Registrado" if x in resolved else "Sem divergências" for x in summary.id])
         st.dataframe(summary.rename(columns={"id":"Interação","matches":"Itens concordantes","n":"Itens comparáveis","agreement":"Concordância %","kappa":"Kappa","na_disagreement":"N/A divergentes"}),hide_index=True,width="stretch")
 
 elif page=="Melhoria contínua":

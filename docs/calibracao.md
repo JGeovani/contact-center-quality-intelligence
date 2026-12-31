@@ -4,9 +4,11 @@ O caso é fictício, com divergências geradas para discussão. A segunda leitur
 
 ## Como apresentar em três minutos
 
-1. Abra Calibração, mantenha os filtros iniciais, escolha Com segunda leitura e procure CC-0024. Antes de discutir as notas, abra Revisar interação e segunda leitura e confira a regra, o diálogo e os registros. Preserve as avaliações originais durante a apresentação.
+1. Abra Calibração, mantenha os filtros iniciais, escolha Com segunda leitura e procure CC-0024. Antes de discutir as notas, abra Consultar diálogo e registro operacional e confira a regra, o diálogo e os registros. Preserve as avaliações originais durante a apresentação.
 2. Identifique o trecho que justifica a perda de pontos e compare as duas avaliações com os registros de validação e encaminhamento.
-3. Abra Pontos para discussão. Exporte o CSV do caso e explique à liderança como alinhar os critérios e testar o efeito da orientação.
+3. Em **Pontos para discussão**, compare as evidências. Em **Registrar consenso**, informe um responsável fictício. Com base no registro, marque **Conforme** em segurança e em escalonamento. Justifique cada decisão com o trecho correspondente.
+4. Descreva o impacto da fala do agente, proponha uma alternativa e defina como verificar a mudança. Por exemplo, revise três chats em sete dias e registre se o agente reconheceu a dificuldade antes de orientar.
+5. Clique em **Salvar consenso**. Confira a nota de consenso de 85%, as notas originais de 85% e 0% e a concordância de 75%. Exporte o histórico e confira as duas linhas da decisão. A primeira divergência trata de segurança e a segunda, de escalonamento.
 
 ## Leitura de referência
 

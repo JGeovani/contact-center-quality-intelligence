@@ -4,6 +4,7 @@ import sqlite3
 from datetime import datetime, timezone
 from contextlib import contextmanager
 import pandas as pd
+from .consensus import SCHEMA as CONSENSUS_SCHEMA
 from .improvement import SCHEMA as PLAN_SCHEMA
 from .scoring import RUBRIC, RUBRIC_VERSION, score
 
@@ -52,7 +53,7 @@ class Database:
 
     def initialize(self):
         with self.connect() as con:
-            con.executescript(SCHEMA + PLAN_SCHEMA)
+            con.executescript(SCHEMA + PLAN_SCHEMA + CONSENSUS_SCHEMA)
 
     def has_data(self) -> bool:
         with self.connect() as con:
@@ -72,12 +73,16 @@ class Database:
 
     def get_audit(self, interaction_id, kind="primary"):
         with self.connect() as con:
-            row = con.execute("SELECT * FROM audits WHERE interaction_id=? AND kind=?", (interaction_id,kind)).fetchone()
-            if not row:
-                return None
-            ratings = con.execute("SELECT criterion,value,evidence FROM ratings WHERE audit_id=?", (row["id"],)).fetchall()
-            return {**dict(row), "ratings": {r["criterion"]:r["value"] for r in ratings},
-                    "evidence": {r["criterion"]:r["evidence"] for r in ratings}}
+            return self.read_audit(con, interaction_id, kind)
+
+    @staticmethod
+    def read_audit(con, interaction_id, kind):
+        row = con.execute("SELECT * FROM audits WHERE interaction_id=? AND kind=?", (interaction_id,kind)).fetchone()
+        if not row:
+            return None
+        ratings = con.execute("SELECT criterion,value,evidence FROM ratings WHERE audit_id=?", (row["id"],)).fetchall()
+        return {**dict(row), "ratings": {r["criterion"]:r["value"] for r in ratings},
+                "evidence": {r["criterion"]:r["evidence"] for r in ratings}}
 
     def save_audit(self, interaction_id: str, kind: str, evaluator: str, ratings: dict,
                    evidence: dict, feedback: str = "", reviewed_at: str | None = None):
