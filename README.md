@@ -1,4 +1,6 @@
-# Contact Center Quality Intelligence
+# Contact Center Quality Intelligence · v1.0.0
+
+[Baixar a versão 1.0.0](https://github.com/JGeovani/contact-center-quality-intelligence/releases/tag/v1.0.0) · [Histórico de versões](CHANGELOG.md)
 
 [![Testes do CCQI](https://github.com/JGeovani/contact-center-quality-intelligence/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JGeovani/contact-center-quality-intelligence/actions/workflows/ci.yml)
 

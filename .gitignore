@@ -12,3 +12,5 @@ data/*.sqlite*
 **/.pbi/
 **/*.abf
 *.pbix
+
+/dist/

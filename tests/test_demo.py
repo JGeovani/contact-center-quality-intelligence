@@ -1,4 +1,4 @@
-"""Confere a reprodução dos resultados publicados para a versão 0.2."""
+"""Confere a reprodução dos resultados publicados para a base de demonstração."""
 from pathlib import Path
 
 import pandas as pd

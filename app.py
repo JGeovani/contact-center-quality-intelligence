@@ -7,6 +7,7 @@ import pandas as pd
 from ccqi.overview import render as overview
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+from ccqi import __version__
 from ccqi.db import Database
 from ccqi.consensus_ui import render as consensus_panel
 from ccqi import improvement as imp
@@ -74,7 +75,7 @@ NAV=["Visão geral","Monitoria","Calibração","Melhoria contínua","Relatórios
 
 with st.sidebar:
     st.markdown("### CCQI")
-    st.caption("Contact Center Quality Intelligence")
+    st.caption(f"Contact Center Quality Intelligence · v{__version__}")
     page=st.radio("Navegação",NAV,label_visibility="collapsed",key="navigation")
     st.divider()
     fixed = page == "Estudos de caso"
@@ -118,7 +119,7 @@ def chart(fig,height=320):
     fig.update_yaxes(automargin=True,gridcolor="#e7edf3",zerolinecolor="#e7edf3")
     fig.update_layout(separators=",.")
     st.plotly_chart(fig,theme=None,width="stretch",config={"displayModeBar":False})
-def csv_download(label,df,filename,key,*,on_click="rerun"):
+def csv_download(label,df,filename,key,*,on_click="ignore"):
     # Evita fórmulas em campos livres abertos em planilhas.
     def safe(value):
         if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
@@ -359,7 +360,7 @@ elif page=="Relatórios":
             "Baixar relatório executivo (PDF)",
             data=executive_pdf(filtered, ratings, action_report, start, end, channels, teams),
             file_name=f"CCQI_{start:%Y-%m-%d}_{end:%Y-%m-%d}.pdf",
-            mime="application/pdf", type="primary", key="executive_pdf",
+            mime="application/pdf", type="primary", key="executive_pdf", on_click="ignore",
         )
     k=kpis(filtered)
     report=pd.DataFrame([{"Indicador":label,"Valor":value,"Denominador":denom} for label,value,denom in [

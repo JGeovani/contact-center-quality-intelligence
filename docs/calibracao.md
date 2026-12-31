@@ -1,6 +1,6 @@
 # Exercício de calibração — CC-0024
 
-O caso é fictício, com divergências geradas para discussão. A segunda leitura simula um avaliador que pode cometer erros. Os valores abaixo usam a base original da versão 0.2.
+O caso é fictício, com divergências geradas para discussão. A segunda leitura simula um avaliador que pode cometer erros. Os valores abaixo usam a base original da demonstração.
 
 ## Como apresentar em três minutos
 

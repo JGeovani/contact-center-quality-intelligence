@@ -43,3 +43,43 @@ jobs:
           python -m pip check
       - name: Testar indicadores, Power BI, documentação e aplicação
         run: python -m pytest -v --tb=short
+
+  release:
+    name: Publicar CCQI v1.0.0
+    needs: tests
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'JGeovani/contact-center-quality-intelligence' &&
+      github.event.head_commit.message == 'Publicar CCQI v1.0.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Obter a revisão aprovada
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Conferir arquivos e montar distribuição
+        run: |
+          set -eu
+          if git ls-files | grep -Ei '(^|/)(\.env($|\.)|secrets\.toml$|\.pbi/)|\.(sqlite.*|db|abf|pbix|pem|key)$'; then
+            echo "Arquivo local ou sensível encontrado"
+            exit 1
+          fi
+          python3 scripts/package_release.py
+          cd dist
+          sha256sum -c SHA256SUMS
+          unzip -tq CCQI-v1.0.0.zip
+      - name: Publicar e conferir os quatro arquivos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release create v1.0.0 dist/CCQI-v1.0.0.zip dist/CCQI-PowerBI.zip dist/CCQI-2026-11.pdf dist/SHA256SUMS \
+            --title "Contact Center Quality Intelligence v1.0.0" --target "$GITHUB_SHA" --notes-file CHANGELOG.md
+          gh release download v1.0.0 --dir "$RUNNER_TEMP/check"
+          cd "$RUNNER_TEMP/check"
+          cmp SHA256SUMS "$GITHUB_WORKSPACE/dist/SHA256SUMS"
+          sha256sum -c SHA256SUMS
