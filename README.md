@@ -8,7 +8,7 @@
 
 **Quais atendimentos revisar primeiro quando a qualidade fica abaixo da meta?** O CCQI permite selecionar atendimentos de telefone, chat e e-mail, conferir o que cada avaliador registrou e acompanhar uma ação corretiva.
 
-Projeto independente de portfólio, sem vínculo com a Concentrix. A operação, as metas e os atendimentos são fictícios. Use apenas dados sintéticos.
+Projeto independente de portfólio. A operação, as metas e os atendimentos são fictícios. Use apenas dados sintéticos.
 
 ## Resumo executivo · novembro de 2026
 

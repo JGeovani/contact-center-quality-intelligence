@@ -2,7 +2,7 @@
 
 ## 1.0.0 · 31 de dezembro de 2026
 
-Primeira versão estável para demonstração e estudo. O CCQI usa uma operação fictícia com 360 atendimentos, 260 monitorias e 53 pares de avaliações. O projeto é independente e não tem vínculo com a Concentrix.
+Primeira versão estável para demonstração e estudo. O CCQI usa uma operação fictícia com 360 atendimentos, 260 monitorias e 53 pares de avaliações.
 
 ### O que está incluído
 

@@ -100,7 +100,7 @@ with st.sidebar:
     if demo_database:
         st.info("Suas alterações ficam nesta sessão. Exporte os resultados antes de recarregar a página.")
     st.caption("Operação fictícia · dados sintéticos · rubrica 1.0")
-    st.caption("Não afiliado à Concentrix. Não utilizar dados reais de clientes.")
+    st.caption("Use apenas dados fictícios. Não insira informações reais de clientes.")
 
 filtered=all_data[(all_data.date>=start)&(all_data.date<=end)&all_data.channel.isin(channels)&all_data.team.isin(teams)].copy()
 ids=filtered.id.tolist()
@@ -406,5 +406,5 @@ elif page=="Relatórios":
 - **Pareto:** desvio parcial ou total por critério; N/A não entra no denominador.
 - **Calibração:** segunda leitura por outro avaliador; não altera o QA médio. Kappa não ajustado por pesos.
 - Uma avaliação principal por interação; alterações substituem a versão anterior. Não há trilha de auditoria imutável, autenticação, gravações de áudio nem IA automática.
-- Todos os dados, pesos e metas desta demonstração são fictícios; não representam regras operacionais da Concentrix ou de seus clientes.
+- Os dados, pesos e metas são fictícios e servem apenas para demonstração.
 """)
