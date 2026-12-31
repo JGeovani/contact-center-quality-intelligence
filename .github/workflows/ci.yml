@@ -84,43 +84,30 @@ jobs:
           cmp SHA256SUMS "$GITHUB_WORKSPACE/dist/SHA256SUMS"
           sha256sum -c SHA256SUMS
 
-  refresh:
-    name: Sincronizar notas e pacote da versão 1.0.0
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b4fae06979aac74f1d93e1be1f2408de28e1afec' && github.repository == 'JGeovani/contact-center-quality-intelligence'
+  align_source:
+    name: Alinhar os arquivos de código-fonte da versão 1.0.0
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '1ffed7f0451570744e1eaede0e6decc26e22c7cf' && github.repository == 'JGeovani/contact-center-quality-intelligence'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 87372912c18595e911e3f18a4473353401a7f93d
           persist-credentials: false
-      - name: Reconstruir o pacote a partir da revisão verificada
-        run: |
-          python3 scripts/package_release.py
-          unzip -tq dist/CCQI-v1.0.0.zip
-          git grep -il -e 'projeto independente de portfólio' -- README.md
-      - name: Atualizar e validar a publicação existente
+      - name: Conferir a publicação e alinhar a tag à revisão atual
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          ref="repos/$GITHUB_REPOSITORY/git/refs/tags/v1.0.0"
-          target=$(git rev-parse HEAD)
-          old=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq .object.sha)
-          test "$old" = "b4fae06979aac74f1d93e1be1f2408de28e1afec"
-          gh release edit v1.0.0 --notes-file CHANGELOG.md
+          api="repos/$GITHUB_REPOSITORY/git"
+          test "$(gh api "$api/ref/tags/v1.0.0" --jq .object.sha)" = "b4fae06979aac74f1d93e1be1f2408de28e1afec"
           gh release view v1.0.0 --json body --jq .body > /tmp/notes
           python3 -c 'from pathlib import Path; assert Path("/tmp/notes").read_text().strip() == Path("CHANGELOG.md").read_text().strip()'
-          echo "Notas conferidas"
-          gh release download v1.0.0 --dir /tmp/before
-          cmp /tmp/before/CCQI-PowerBI.zip dist/CCQI-PowerBI.zip
-          cmp /tmp/before/CCQI-2026-11.pdf dist/CCQI-2026-11.pdf
-          gh release upload v1.0.0 dist/CCQI-v1.0.0.zip dist/SHA256SUMS --clobber
-          gh release download v1.0.0 --dir /tmp/after
-          cmp dist/SHA256SUMS /tmp/after/SHA256SUMS
-          (cd /tmp/after && sha256sum -c SHA256SUMS)
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq .object.sha)" = "$old"
-          gh api -X PATCH "$ref" -f sha="$target" -F force=false --jq .object.sha
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq .object.sha)" = "$target"
+          gh release download v1.0.0 --dir /tmp/packages
+          (cd /tmp/packages && sha256sum -c SHA256SUMS)
+          for file in app.py README.md CHANGELOG.md; do
+            unzip -p /tmp/packages/CCQI-v1.0.0.zip "CCQI-v1.0.0/$file" | cmp "$file" -
+          done
+          gh api -X PATCH "$api/refs/tags/v1.0.0" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha
+          test "$(gh api "$api/ref/tags/v1.0.0" --jq .object.sha)" = "$GITHUB_SHA"
